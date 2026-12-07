@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>田间笔记</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: #232a20;
+      background: #f5f3ec;
+      --paper: #fbfaf5;
+      --line: #dedcd1;
+      --muted: #596051;
+      --green: #293d2e;
+      --green-light: #e7eee1;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid #527c42; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .app { display: grid; grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr); height: 100vh; height: 100dvh; }
+    .sidebar { min-height: 0; display: flex; flex-direction: column; gap: 1rem; padding: 1.25rem; background: var(--green); color: #f8f6ed; }
+    .sidebar h2 { margin: 0; font-size: 1rem; }
+    .sidebar-actions { display: grid; gap: .5rem; }
+    .sidebar button { text-align: start; color: inherit; background: transparent; border-color: #839483; }
+    .sidebar button:hover { background: #3b5440; }
+    .sidebar .new-button { background: #d7e5c7; color: #233625; border: 0; font-weight: 700; }
+    .sidebar .new-button:hover { background: #e8f0db; }
+    .sidebar p { margin: 0; color: #e6eadf; font-size: .85rem; line-height: 1.6; }
+    .threads { min-height: 0; display: grid; align-content: start; gap: .4rem; overflow: auto; padding: 4px; margin: -4px; }
+    .threads button { overflow-wrap: anywhere; }
+    .threads button[aria-current="true"] { color: #233625; background: #ecf0e8; }
+    .main { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+    .topbar { display: flex; align-items: center; gap: .65rem; padding: .75rem 1.25rem; border-bottom: 1px solid var(--line); background: var(--paper); }
+    .identity { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .identity strong { display: block; }
+    .identity span { font-size: .82rem; color: var(--muted); }
+    .history-switch, .close-history { display: none; }
+    .button { min-height: 44px; padding: .5rem .85rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--paper); color: inherit; }
+    .button:hover { background: var(--green-light); }
+    .primary { background: var(--green); border-color: var(--green); color: #fff; }
+    .primary:hover { background: #3b5440; }
+    .scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: clamp(.9rem, 3vw, 2rem); }
+    .content { max-width: 52rem; margin: 0 auto; }
+    .intro { margin-top: clamp(.3rem, 4vh, 2.5rem); padding: clamp(1rem, 4vw, 3rem); border: 1px solid var(--line); border-top: 4px solid #648052; border-radius: 1.2rem; background: var(--paper); }
+    .intro h1 { margin: 0; font-size: clamp(2rem, 6vw, 4rem); line-height: 1.05; letter-spacing: -.05em; }
+    .intro p { max-width: 38rem; margin: 1rem 0 0; color: var(--muted); line-height: 1.7; }
+    .suggestions { display: grid; gap: .65rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1rem; }
+    .suggestions button { min-height: 56px; font-weight: 650; text-align: start; }
+    .messages { display: grid; align-content: start; gap: .8rem; }
+    .message { width: fit-content; max-width: min(100%, 42rem); padding: .8rem 1rem; border: 1px solid var(--line); border-radius: .85rem; background: var(--paper); overflow-wrap: anywhere; }
+    .message[data-role="user"] { justify-self: end; background: var(--green-light); }
+    .message h2 { margin: 0 0 .25rem; font-size: .82rem; color: var(--muted); }
+    .message p { margin: 0; white-space: pre-wrap; line-height: 1.65; }
+    .composer { border-top: 1px solid var(--line); background: var(--paper); padding: .8rem 1.25rem max(.75rem, env(safe-area-inset-bottom)); }
+    .composer form { display: grid; gap: .45rem; }
+    .composer textarea { min-height: 3.1rem; max-height: 25vh; width: 100%; font-size: 16px; padding: .75rem; resize: vertical; border: 1px solid #b8bcae; border-radius: .65rem; background: #fff; color: inherit; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .45rem; }
+    .actions > div { display: flex; flex-wrap: wrap; gap: .45rem; }
+    .status { margin: 0; color: var(--muted); font-size: .87rem; overflow-wrap: anywhere; }
+    .status:empty { display: none; }
+    .status.error { color: #9a2929; }
+    .attachment-list { margin: 0; padding: 0; list-style: none; display: flex; gap: .35rem; flex-wrap: wrap; }
+    .attachment-list li { display: inline-flex; align-items: center; gap: .35rem; min-width: 0; font-size: .82rem; padding: 0 .5rem; border-radius: .4rem; background: var(--green-light); overflow-wrap: anywhere; }
+    .attachment-list button { min-height: 44px; padding: .25rem; border: 0; background: transparent; color: var(--green); text-decoration: underline; }
+    .attachment-list:empty { display: none; }
+    @media (max-width: 760px) {
+      .app { grid-template-columns: minmax(0, 1fr); }
+      .sidebar { display: none; position: fixed; inset: 0; z-index: 2; }
+      .sidebar[data-open="true"] { display: flex; }
+      .history-switch, .close-history { display: inline-flex; align-items: center; }
+      .topbar { padding: .6rem .8rem; }
+      .composer { padding-inline: .8rem; }
+    }
+    @media (max-width: 440px) { .suggestions { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="history" aria-label="对话历史" data-open="false">
+      <div class="sidebar-actions">
+        <button class="button close-history" id="close-history" type="button">返回当前对话</button>
+        <button class="button new-button" id="new-thread" type="button" disabled>新建日记</button>
+        <button class="button" id="workbench" type="button" hidden>查看工作台</button>
+      </div>
+      <h2>巡检日记</h2>
+      <p id="history-status">正在读取历史。</p>
+      <nav class="threads" id="threads" aria-label="最近对话"></nav>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <button class="button history-switch" id="open-history" type="button" aria-controls="history" aria-expanded="false">日记</button>
+        <div class="identity"><strong id="agent-name">田间笔记</strong><span id="thread-title">新日记</span></div>
+        <button class="button" id="login" type="button" hidden>登录</button>
+      </header>
+      <div class="scroll" id="transcript" tabindex="0" aria-label="对话记录">
+        <div class="content">
+          <section class="intro" id="intro">
+            <h1>今天的地块，有什么变化？</h1>
+            <p>写下巡查时间、地块和现场现象。把需要复核的细节留到下一次巡检。</p>
+          </section>
+          <div class="suggestions" id="suggestions">
+            <button class="button" type="button" disabled data-prompt="帮我整理今天的田间巡检。请先询问我巡查时间、地块和现场观察。">记录本次巡检</button>
+            <button class="button" type="button" disabled data-prompt="根据我提供的巡检记录，列出下次需要回访的地块、现象和核对项。缺失信息请直接问我。">准备下次回访</button>
+          </div>
+          <div class="messages" id="messages" role="log" aria-label="消息"></div>
+        </div>
+      </div>
+      <div class="composer">
+        <form class="content" id="composer">
+          <ul class="attachment-list" id="attachments" aria-label="待发送的附件"></ul>
+          <input type="file" id="files" multiple hidden>
+          <textarea id="draft" rows="2" maxlength="8000" placeholder="例如：上午巡查 A3 地块，南侧新叶出现黄斑。" aria-label="输入巡检记录" disabled></textarea>
+          <p class="status" id="chat-status" role="status">正在连接猴毛对话。</p>
+          <div class="actions">
+            <div><button class="button" id="attach" type="button" hidden>添加附件</button></div>
+            <div>
+              <button class="button" id="stop" type="button" hidden>停止回复</button>
+              <button class="button primary" id="send" type="submit" disabled>发送记录</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+  <script>
+    (() => {
+      const find = id => document.getElementById(id);
+      const ui = Object.fromEntries([
+        'history', 'open-history', 'close-history', 'history-status', 'new-thread', 'threads', 'agent-name',
+        'thread-title', 'login', 'intro', 'suggestions', 'transcript', 'messages', 'composer', 'draft',
+        'files', 'attachments', 'attach', 'send', 'stop', 'chat-status', 'workbench',
+      ].map(id => [id, find(id)]));
+      const bridge = window.Houmao;
+      const promptButtons = ui.suggestions.querySelectorAll('button');
+      let state;
+      let previousTranscript;
+      let previousThreads;
+      let actionInProgress = false;
+      let selectedFiles = [];
+
+      function showStatus(message, error = false) {
+        ui['chat-status'].textContent = message;
+        ui['chat-status'].classList.toggle('error', error);
+      }
+
+      function syncControls() {
+        const working = Boolean(state?.busy || actionInProgress);
+        ui.send.disabled = !state || working;
+        ui.draft.disabled = !state;
+        ui['new-thread'].disabled = !state || working;
+        ui.login.hidden = !state || state.signedIn || state.mode === 'trial';
+        ui.attach.hidden = !state?.capabilities.attachments;
+        ui.attach.disabled = working;
+        ui.stop.hidden = !state?.busy || !state.capabilities.stop;
+        ui.stop.disabled = actionInProgress;
+        ui.workbench.hidden = !state?.capabilities.workbench;
+        for (const button of promptButtons) button.disabled = !state || working;
+        for (const button of ui.threads.querySelectorAll('button')) button.disabled = working;
+      }
+
+      function setHistory(open) {
+        ui.history.dataset.open = String(open);
+        ui['open-history'].setAttribute('aria-expanded', String(open));
+        const target = open ? ui['close-history'] : ui['open-history'];
+        if (target.getClientRects().length) target.focus();
+      }
+
+      function makeButton(label, handle) {
+        const button = document.createElement('button');
+        button.className = 'button';
+        button.type = 'button';
+        button.textContent = label;
+        button.addEventListener('click', handle);
+        return button;
+      }
+
+      function clearedDraft() {
+        ui.draft.value = '';
+        selectedFiles = [];
+        renderAttachments();
+      }
+
+      function openConversation(threadId) {
+        return perform(() => threadId ? bridge.openThread(threadId) : bridge.newThread(), () => {
+          clearedDraft();
+          setHistory(false);
+        });
+      }
+
+      function renderThreads() {
+        const signature = JSON.stringify([state.threadId, state.threads]);
+        if (signature === previousThreads) return;
+        previousThreads = signature;
+        ui['history-status'].textContent = state.threads.length
+          ? '' : state.signedIn || state.mode === 'trial' ? '还没有保存的巡检日记。' : '登录后可查看历史日记。';
+        ui.threads.replaceChildren(...state.threads.map(thread => {
+          const button = makeButton(thread.title || '未命名日记', () => openConversation(thread.id));
+          button.setAttribute('aria-current', String(thread.id === state.threadId));
+          return button;
+        }));
+      }
+
+      function renderMessages(threadChanged) {
+        const signature = JSON.stringify(state.messages);
+        if (signature === previousTranscript && !threadChanged) return;
+        previousTranscript = signature;
+        const nearLatest = ui.transcript.scrollHeight - ui.transcript.scrollTop - ui.transcript.clientHeight < 100;
+        ui.intro.hidden = state.messages.length > 0;
+        ui.suggestions.hidden = ui.intro.hidden;
+        ui.messages.replaceChildren(...state.messages.map(message => {
+          const card = document.createElement('article');
+          card.className = 'message';
+          card.dataset.role = message.role;
+          const label = document.createElement('h2');
+          label.textContent = message.role === 'user' ? '我' : message.role === 'assistant' ? state.agent.name : '猴毛';
+          const text = document.createElement('p');
+          text.textContent = message.text || (message.pending ? '正在整理…' : '');
+          card.append(label, text);
+          if (message.attachments?.length) {
+            const list = document.createElement('ul');
+            list.className = 'attachment-list';
+            for (const attachment of message.attachments) {
+              const item = document.createElement('li');
+              item.textContent = attachment.name;
+              list.append(item);
+            }
+            card.append(list);
+          }
+          return card;
+        }));
+        if (threadChanged || nearLatest) ui.transcript.scrollTop = ui.transcript.scrollHeight;
+      }
+
+      function renderAttachments() {
+        ui.attachments.replaceChildren(...selectedFiles.map((file, index) => {
+          const item = document.createElement('li');
+          const label = document.createElement('span');
+          label.textContent = file.name;
+          const remove = makeButton('移除', () => {
+            selectedFiles = selectedFiles.filter((_, position) => position !== index);
+            renderAttachments();
+          });
+          remove.setAttribute('aria-label', `移除附件 ${file.name}`);
+          item.append(label, remove);
+          return item;
+        }));
+      }
+
+      function render(next) {
+        const threadChanged = state?.threadId !== next.threadId;
+        state = next;
+        if (!state.capabilities.attachments && selectedFiles.length) {
+          selectedFiles = [];
+          renderAttachments();
+        }
+        ui['agent-name'].textContent = state.agent.name;
+        ui['thread-title'].textContent = state.threads.find(thread => thread.id === state.threadId)?.title
+          || (state.mode === 'trial' ? '草稿试用' : '新日记');
+        renderMessages(threadChanged);
+        renderThreads();
+        syncControls();
+        showStatus(state.error || (state.busy ? '正在处理这条巡检记录…' : ''), Boolean(state.error));
+      }
+
+      async function perform(action, onSuccess) {
+        if (actionInProgress) return;
+        actionInProgress = true;
+        syncControls();
+        try {
+          const result = await action();
+          onSuccess?.(result);
+        } catch (error) {
+          showStatus(error instanceof Error ? error.message : '无法完成操作，请重试。', true);
+        } finally {
+          actionInProgress = false;
+          syncControls();
+        }
+      }
+
+      function send(text, files) {
+        if (!state || state.busy || (!text && !files.length)) return;
+        const previousValue = ui.draft.value;
+        const previousFiles = selectedFiles;
+        return perform(() => bridge.sendMessage(text, files), result => {
+          if (!result.accepted) return;
+          if (ui.draft.value === previousValue) ui.draft.value = '';
+          if (selectedFiles === previousFiles) {
+            selectedFiles = [];
+            renderAttachments();
+          }
+        });
+      }
+
+      if (!bridge) {
+        showStatus('在猴毛 Agent Studio 的试用区打开前端包，即可连接对话。');
+        return;
+      }
+
+      ui['open-history'].addEventListener('click', () => setHistory(true));
+      ui['close-history'].addEventListener('click', () => setHistory(false));
+      ui.history.addEventListener('keydown', event => { if (event.key === 'Escape') setHistory(false); });
+      ui['new-thread'].addEventListener('click', () => openConversation(null));
+      ui.login.addEventListener('click', () => perform(() => bridge.login()));
+      ui.workbench.addEventListener('click', () => perform(() => bridge.openWorkbench()));
+      ui.stop.addEventListener('click', () => perform(() => bridge.stopReply()));
+      ui.attach.addEventListener('click', () => ui.files.click());
+      ui.files.addEventListener('change', () => {
+        const combined = [...selectedFiles, ...ui.files.files];
+        ui.files.value = '';
+        if (combined.length > 5) {
+          showStatus('一条消息最多添加 5 个附件。', true);
+          return;
+        }
+        if (combined.reduce((size, file) => size + file.size, 0) > 64 * 1024 * 1024) {
+          showStatus('附件总大小最多为 64 MiB。', true);
+          return;
+        }
+        selectedFiles = combined;
+        renderAttachments();
+      });
+      ui.composer.addEventListener('submit', event => {
+        event.preventDefault();
+        void send(ui.draft.value.trim(), selectedFiles);
+      });
+      ui.draft.addEventListener('keydown', event => {
+        if (!event.isComposing && !event.repeat && event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+          event.preventDefault();
+          void send(ui.draft.value.trim(), selectedFiles);
+        }
+      });
+      for (const button of promptButtons) {
+        button.addEventListener('click', () => {
+          ui.draft.value = button.dataset.prompt;
+          ui.draft.focus();
+        });
+      }
+
+      const unsubscribe = bridge.onState(render);
+      window.addEventListener('pagehide', unsubscribe, { once: true });
+      bridge.getState().then(initialState => {
+        if (!state) render(initialState);
+      }).catch(error => showStatus(error instanceof Error ? error.message : '无法连接猴毛对话。', true));
+    })();
+  </script>
+</body>
+</html>

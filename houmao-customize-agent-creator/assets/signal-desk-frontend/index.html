@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>海岸电台</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: #142032;
+      background: #f6f4ed;
+      --paper: #f6f4ed;
+      --sand: #ebe8de;
+      --blue: #173da0;
+      --navy: #111c34;
+      --dim: #4e5a6c;
+      --apricot: #ffae87;
+      --light: #f7f6f1;
+      --signal: #b5c7ee;
+      --margin: clamp(1rem, 4vw, 4rem);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    h1, h2, h3, p { margin: 0; }
+    button, textarea { font: inherit; }
+    button, summary, .jump { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .66; }
+    :focus-visible { outline: 3px solid #557efe; outline-offset: 3px; }
+    .wrap { max-inline-size: 92rem; margin-inline: auto; padding-inline: var(--margin); }
+    .masthead { color: #fff; background: var(--blue); }
+    .bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; padding-block: 1rem; }
+    .brand { display: inline-flex; align-items: center; gap: .65rem; font-size: 1rem; font-weight: 750; }
+    .signal { inline-size: 1.6rem; block-size: 1rem; flex: none; display: flex; align-items: center; gap: 3px; }
+    .signal i { flex: 1; min-inline-size: 3px; block-size: 50%; background: var(--apricot); }
+    .signal i:nth-child(2) { block-size: 100%; }
+    .signal i:nth-child(3) { block-size: 73%; }
+    .bar-actions, .tools { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+    .control {
+      display: inline-flex; align-items: center; justify-content: center; min-block-size: 44px;
+      max-inline-size: 100%; padding: .6rem .95rem; border: 1px solid transparent; border-radius: .4rem;
+      color: var(--navy); background: var(--sand); font-weight: 650; line-height: 1.3;
+      text-align: start; overflow-wrap: anywhere; text-decoration: none;
+    }
+    .control:hover:not(:disabled) { background: #ddd9ca; }
+    .top-action { color: white; background: #ffffff19; border-color: #ffffff6b; }
+    .top-action:hover:not(:disabled) { background: #ffffff31; }
+    details { position: relative; max-inline-size: 100%; }
+    summary { list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: '▾'; margin-inline-start: .5rem; }
+    details[open] summary::after { content: '▴'; }
+    .history-panel { display: grid; gap: .75rem; margin-block-start: .75rem; max-block-size: 60vh; overflow: auto; padding: 1rem; border-radius: .5rem; background: var(--paper); color: var(--navy); box-shadow: 0 8px 28px #111c3440; }
+    .history-panel nav { display: grid; gap: .75rem; }
+    .history-panel button { justify-content: start; }
+    .history-panel [aria-current='true'] { color: white; background: var(--blue); }
+    .history-panel [aria-current='true']:hover:not(:disabled) { background: #112f83; }
+    .intro { padding-block: clamp(1.5rem, 4.5vw, 4rem); }
+    .intro h1 { color: var(--blue); font-size: clamp(2.35rem, 6vw, 5.1rem); line-height: 1.13; letter-spacing: -.055em; overflow-wrap: anywhere; }
+    .intro p { max-inline-size: 40ch; margin-block-start: .75rem; color: var(--dim); line-height: 1.6; }
+    .desk { display: grid; gap: 1.5rem; padding-block-end: max(1.5rem, env(safe-area-inset-bottom)); }
+    .dispatch, .log-panel { min-inline-size: 0; border-radius: .7rem; }
+    .dispatch { display: grid; align-content: start; gap: 1.5rem; }
+    .dispatch h2, .log-panel h2 { font-size: clamp(1.3rem, 2.4vw, 1.8rem); line-height: 1.25; overflow-wrap: anywhere; }
+    form { display: grid; gap: 1rem; }
+    .field { display: grid; gap: .5rem; }
+    .field label { font-weight: 650; }
+    textarea { display: block; inline-size: 100%; min-inline-size: 0; min-block-size: 7.5rem; padding: .9rem; border: 1px solid #7d8999; border-radius: .45rem; background: #fffefa; color: var(--navy); line-height: 1.6; resize: vertical; }
+    .tools { align-items: stretch; }
+    .send { flex: 1 1 9rem; background: var(--blue); color: white; }
+    .send:hover:not(:disabled) { background: #12317f; }
+    .send::after { content: '↗'; margin-inline-start: .75rem; }
+    .status { color: var(--dim); font-size: .9rem; line-height: 1.5; overflow-wrap: anywhere; }
+    .status:empty, .files:empty { display: none; }
+    .status.error { color: #9f2423; }
+    .files { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .75rem; }
+    .files .control { font-size: .88rem; }
+    .examples { display: grid; gap: .75rem; }
+    .examples h3 { font-size: .9rem; color: var(--dim); }
+    .examples .control { justify-content: start; }
+    .examples .control::after { content: '+'; margin-inline-start: auto; padding-inline-start: .75rem; }
+    .jump { inline-size: fit-content; }
+    .log-panel { background: var(--navy); color: var(--light); padding: clamp(1rem, 3vw, 2rem); min-block-size: 16rem; }
+    .log-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1.5rem; margin-block-end: 1.5rem; }
+    .channel { color: var(--signal); font-size: .9rem; line-height: 1.4; overflow-wrap: anywhere; }
+    .empty { min-block-size: 7rem; display: grid; align-content: center; gap: .5rem; border-radius: .45rem; padding: 1rem; color: #dde6fb; background: #1d2b49; line-height: 1.6; }
+    .empty strong { color: var(--apricot); }
+    .log-scroll { padding: .25rem; margin: -.25rem; }
+    .messages { display: grid; gap: 1rem; }
+    .message { display: grid; gap: .5rem; padding: 1rem; border-radius: .45rem; background: #233555; overflow-wrap: anywhere; }
+    .message[data-role='user'] { background: #e8edfa; color: var(--navy); }
+    .message h3 { color: var(--apricot); font-size: .8rem; }
+    .message[data-role='user'] h3 { color: #263f85; }
+    .message p { white-space: pre-wrap; line-height: 1.65; }
+    .message .attached { font-size: .88rem; }
+    .footer { display: flex; flex-wrap: wrap; gap: .75rem; padding-block-end: max(1rem, env(safe-area-inset-bottom)); }
+    @media (min-width: 52em) {
+      .desk { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+      .dispatch { padding-block: .5rem; padding-inline-end: clamp(0rem, 2vw, 2rem); }
+      .history-panel { position: absolute; z-index: 2; inset-inline-end: 0; inline-size: min(23rem, 80vw); }
+      .log-scroll { max-block-size: 65vh; overflow: auto; }
+      .jump { display: none; }
+    }
+    @media (max-width: 51.999em) {
+      .bar { align-items: start; }
+      .bar-actions { max-inline-size: 100%; align-items: start; }
+      .bar-actions:has(details[open]) { flex-basis: 100%; }
+      details[open] { flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="bar wrap">
+      <span class="brand"><span class="signal" aria-hidden="true"><i></i><i></i><i></i></span>海岸电台</span>
+      <div class="bar-actions">
+        <button class="control top-action" type="button" id="login" hidden>登录</button>
+        <button class="control top-action" type="button" id="new-thread" disabled>新建记录</button>
+        <details id="history">
+          <summary class="control top-action">历史记录</summary>
+          <div class="history-panel">
+            <p class="status" id="history-status">正在读取历史记录。</p>
+            <nav id="threads" aria-label="历史对话"></nav>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <header class="intro">
+      <h1>海岸调度台</h1>
+      <p>提交现场观测，获取一份带时间、位置和后续事项的交接记录。</p>
+    </header>
+    <div class="desk">
+      <section class="dispatch" aria-labelledby="dispatch-title">
+        <h2 id="dispatch-title">发送观测</h2>
+        <form id="composer">
+          <div class="field">
+            <label for="message">现场信息</label>
+            <textarea id="message" rows="4" maxlength="8000" placeholder="例如：09:20，北码头 B2，照明灯不亮，已通知值班员。" disabled></textarea>
+          </div>
+          <input type="file" id="files" multiple hidden>
+          <ul id="attachments" class="files" aria-label="待发送的附件"></ul>
+          <div class="tools">
+            <button class="control" id="attach" type="button" hidden>添加附件</button>
+            <button class="control" id="stop" type="button" hidden>停止回复</button>
+            <button class="control send" id="send" type="submit" disabled>发送消息</button>
+          </div>
+          <p class="status" id="chat-status" role="status">正在连接对话。</p>
+          <button class="control jump" id="jump" type="button" hidden>查看对话记录</button>
+        </form>
+        <section class="examples" id="examples" aria-labelledby="examples-title">
+          <h3 id="examples-title">填入提示</h3>
+          <button class="control" type="button" disabled data-prompt="把我提供的时间、位置、现场情况和处理进度整理成一份巡查交接。缺失信息请留空。">整理巡查交接</button>
+          <button class="control" type="button" disabled data-prompt="根据我提供的现场记录，列出下次要回访的地点、核对事项和待补信息。">列出回访事项</button>
+        </section>
+      </section>
+      <section class="log-panel" aria-labelledby="log-title">
+        <header class="log-title">
+          <h2 id="log-title">对话记录</h2>
+          <p class="channel" id="thread-title">新记录</p>
+        </header>
+        <div class="log-scroll" id="transcript" tabindex="0" aria-label="对话记录">
+          <div class="empty" id="empty"><strong>等待第一条观测</strong><span>发送后，消息和回执会出现在这里。</span></div>
+          <div class="messages" id="messages" role="log" aria-label="消息"></div>
+        </div>
+      </section>
+    </div>
+    <footer class="footer" aria-label="平台操作">
+      <button class="control" id="workbench" type="button" hidden>打开工作台</button>
+    </footer>
+  </main>
+  <script>
+    (() => {
+      const ui = Object.fromEntries([
+        'history', 'history-status', 'threads', 'new-thread', 'login', 'thread-title', 'workbench',
+        'transcript', 'messages', 'empty', 'jump', 'composer', 'message', 'examples', 'files', 'attachments',
+        'attach', 'stop', 'send', 'chat-status',
+      ].map(id => [id, document.getElementById(id)]));
+      const bridge = window.Houmao;
+      const examples = [...ui.examples.querySelectorAll('button')];
+      let state;
+      let pendingAction = false;
+      let selectedFiles = [];
+      let previousMessages;
+      let previousThreads;
+
+      function status(text, error = false) {
+        ui['chat-status'].textContent = text;
+        ui['chat-status'].classList.toggle('error', error);
+      }
+
+      function sync() {
+        const busy = Boolean(state?.busy || pendingAction);
+        ui.send.disabled = !state || busy || (!ui.message.value.trim() && !selectedFiles.length);
+        ui.message.disabled = !state;
+        ui['new-thread'].disabled = !state || busy;
+        ui.login.hidden = !state || state.signedIn || state.mode === 'trial';
+        ui.attach.hidden = !state?.capabilities.attachments;
+        ui.attach.disabled = busy;
+        ui.stop.hidden = !(state?.busy && state.capabilities.stop);
+        ui.stop.disabled = pendingAction;
+        ui.workbench.hidden = !state?.capabilities.workbench;
+        for (const button of [...examples, ...ui.threads.querySelectorAll('button'), ...ui.attachments.querySelectorAll('button')]) {
+          button.disabled = !state || busy;
+        }
+      }
+
+      function button(label, action) {
+        const element = document.createElement('button');
+        element.type = 'button';
+        element.className = 'control';
+        element.textContent = label;
+        element.addEventListener('click', action);
+        return element;
+      }
+
+      function renderFiles() {
+        ui.attachments.replaceChildren(...selectedFiles.map((file, index) => {
+          const item = document.createElement('li');
+          item.append(button('移除 ' + file.name, () => {
+            selectedFiles.splice(index, 1);
+            renderFiles();
+            sync();
+          }));
+          return item;
+        }));
+      }
+
+      function clearDraft() {
+        ui.message.value = '';
+        selectedFiles = [];
+        renderFiles();
+      }
+
+      function changeThread(threadId) {
+        perform(() => threadId ? bridge.openThread(threadId) : bridge.newThread(), () => {
+          clearDraft();
+          ui.history.open = false;
+          ui.message.focus();
+        });
+      }
+
+      function renderThreads() {
+        const signature = JSON.stringify([state.threadId, state.threads]);
+        if (signature === previousThreads) return;
+        previousThreads = signature;
+        ui['thread-title'].textContent = state.threads.find(thread => thread.id === state.threadId)?.title || '新记录';
+        ui['history-status'].textContent = state.threads.length ? '' : state.signedIn || state.mode === 'trial'
+          ? '还没有历史记录。' : '登录后可查看历史记录。';
+        ui.threads.replaceChildren(...state.threads.map(thread => {
+          const entry = button(thread.title || '未命名记录', () => changeThread(thread.id));
+          if (thread.id === state.threadId) entry.setAttribute('aria-current', 'true');
+          return entry;
+        }));
+      }
+
+      function showMessages(threadChanged) {
+        const signature = JSON.stringify(state.messages);
+        if (signature === previousMessages && !threadChanged) return;
+        previousMessages = signature;
+        const transcript = ui.transcript;
+        const nearBottom = transcript.scrollHeight - transcript.scrollTop - transcript.clientHeight < 96;
+        ui.empty.hidden = state.messages.length > 0;
+        ui.jump.hidden = !ui.empty.hidden;
+        ui.examples.hidden = ui.empty.hidden;
+        ui.messages.replaceChildren(...state.messages.map(message => {
+          const entry = document.createElement('article');
+          entry.className = 'message';
+          entry.dataset.role = message.role;
+          entry.dataset.pending = String(Boolean(message.pending));
+          const heading = document.createElement('h3');
+          heading.textContent = message.role === 'user' ? '你发送的观测' : message.role === 'assistant' ? '电台回执' : '系统消息';
+          const text = document.createElement('p');
+          text.textContent = message.text || (message.pending ? '正在整理回执…' : '');
+          entry.append(heading, text);
+          for (const attachment of message.attachments || []) {
+            const file = document.createElement('p');
+            file.className = 'attached';
+            file.textContent = '附件 · ' + attachment.name;
+            entry.append(file);
+          }
+          return entry;
+        }));
+        if (nearBottom || threadChanged) transcript.scrollTop = transcript.scrollHeight;
+      }
+
+      function render(next) {
+        const threadChanged = state?.threadId !== next.threadId;
+        state = next;
+        document.body.dataset.mode = state.mode;
+        document.body.dataset.agent = state.agent.id;
+        renderThreads();
+        showMessages(threadChanged);
+        status(state.error || (state.busy ? '正在等待回复…' : ''), Boolean(state.error));
+        sync();
+      }
+
+      async function perform(action, complete) {
+        if (!state || pendingAction) return;
+        pendingAction = true;
+        sync();
+        status('');
+        try {
+          const result = await action();
+          if (result?.accepted !== false) complete?.(result);
+        } catch (error) {
+          status(error?.message || '操作失败，请重试。', true);
+        } finally {
+          pendingAction = false;
+          sync();
+        }
+      }
+
+      if (!bridge) {
+        status('请通过猴毛 Studio 或已发布的对话入口打开。');
+        return;
+      }
+      const unsubscribe = bridge.onState(render);
+      window.addEventListener('pagehide', unsubscribe, { once: true });
+      bridge.getState().then(initial => {
+        if (!state) render(initial);
+      }).catch(() => {
+        if (!state) status('无法加载对话，请重新打开页面。', true);
+      });
+
+      ui.message.addEventListener('input', sync);
+      ui.composer.addEventListener('submit', event => {
+        event.preventDefault();
+        if (ui.send.disabled) return;
+        const draft = ui.message.value;
+        perform(() => bridge.sendMessage(draft.trim(), selectedFiles), result => {
+          if (!result?.accepted) return;
+          if (ui.message.value === draft) ui.message.value = '';
+          selectedFiles = [];
+          renderFiles();
+        });
+      });
+      ui.jump.addEventListener('click', () => {
+        ui.transcript.focus({ preventScroll: true });
+        ui.transcript.scrollIntoView({ block: 'start' });
+      });
+      ui.attach.addEventListener('click', () => ui.files.click());
+      ui.files.addEventListener('change', () => {
+        const files = [...selectedFiles, ...ui.files.files];
+        ui.files.value = '';
+        if (files.length > 5 || files.reduce((bytes, file) => bytes + file.size, 0) > 64 * 1024 * 1024) {
+          status('最多添加 5 个附件，总大小不能超过 64 MiB。', true);
+          return;
+        }
+        selectedFiles = files;
+        renderFiles();
+        sync();
+      });
+      ui.login.addEventListener('click', () => perform(() => bridge.login()));
+      ui.stop.addEventListener('click', () => perform(() => bridge.stopReply()));
+      ui.workbench.addEventListener('click', () => perform(() => bridge.openWorkbench()));
+      ui['new-thread'].addEventListener('click', () => changeThread());
+      for (const example of examples) example.addEventListener('click', () => {
+        ui.message.value = example.dataset.prompt;
+        ui.message.focus();
+        sync();
+      });
+    })();
+  </script>
+</body>
+</html>

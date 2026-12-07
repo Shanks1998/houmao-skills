@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "kind": "houmao-agent",
+  "config": {
+    "display_name": "田间巡检助手",
+    "description": "把田间观察整理成可核对的巡检记录，并列出下次回访的观察项。",
+    "starter_questions": ["帮我整理今天的巡检记录。", "帮我列一份下次回访的核对清单。"],
+    "frontend": {
+      "version": 1,
+      "layout": "split",
+      "accent": "#38745F",
+      "title": "记录一次田间巡检",
+      "subtitle": "从地块、时间和现场观察开始。可以附上照片，把待核实的情况留到下次回访。",
+      "composer_placeholder": "例如：今天上午巡检了 3 号地块，记录如下……",
+      "blocks": [
+        {
+          "type": "prompt",
+          "title": "整理今日巡检记录",
+          "body": "将零散的现场观察整理成一条可以回看的记录。",
+          "prompt": "请帮我整理今天的巡检记录。先询问地块、巡检时间和实际看到的情况，再把我提供的信息整理成巡检记录。"
+        },
+        {
+          "type": "prompt",
+          "title": "列出回访观察项",
+          "body": "按地点和观察对象，列出下一次需要核对的内容。",
+          "prompt": "请帮我列出下一次巡检的观察项。先询问上一次巡检中哪些地方还有疑问，再按地块输出核对清单。"
+        },
+        {
+          "type": "text",
+          "title": "照片怎么说明",
+          "body": "附上照片时可以补充拍摄时间、位置和拍摄方向，方便把照片和现场记录对应起来。"
+        }
+      ]
+    }
+  },
+  "documents": {
+    "SOUL.md": "documents/SOUL.md",
+    "STYLE.md": "documents/STYLE.md",
+    "MEMORY.md": "documents/MEMORY.md"
+  },
+  "skills": []
+}
