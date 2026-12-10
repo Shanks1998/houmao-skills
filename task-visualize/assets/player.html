@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'">
+  <title>项目施工回放</title>
+  <style><!--REPLAY_STYLE--></style>
+</head>
+<body>
+  <main class="shell">
+    <header class="page-header"><h1 id="title"><span></span></h1></header>
+    <p id="project" class="visually-hidden"></p>
+
+    <div class="replay-workspace" role="region" aria-label="架构图动画回放">
+    <section class="graph-panel" aria-labelledby="graph-title">
+      <h2 id="graph-title">项目架构</h2>
+      <span id="assembly-phase" class="visually-hidden" aria-live="polite" hidden></span>
+      <div class="graph-viewport">
+        <div id="graph-scroll" class="graph-scroll" tabindex="0" aria-label="架构图画布，滚轮缩放，拖动空白处平移" aria-describedby="canvas-help">
+          <div id="graph-stage" class="graph-stage">
+            <div id="graph" class="graph-content">
+              <canvas id="connections" aria-hidden="true"></canvas>
+              <canvas id="motion" aria-hidden="true"></canvas>
+              <div id="groups" class="groups"></div>
+              <canvas id="port-light" aria-hidden="true"></canvas>
+            </div>
+          </div>
+        </div>
+        <span id="canvas-help" class="visually-hidden">滚轮或双指捏合缩放。拖动空白处或按住空格拖动画布。加号和减号调整比例，0 恢复原始比例，F 适应画布。</span>
+        <div class="canvas-tools" role="group" aria-label="画布缩放">
+          <button type="button" id="canvas-minus" aria-label="缩小画布" title="缩小画布（−）">−</button>
+          <button type="button" id="canvas-reset" aria-label="恢复原始比例" title="恢复原始比例（0）">100%</button>
+          <button type="button" id="canvas-plus" aria-label="放大画布" title="放大画布（+）">+</button>
+          <button type="button" id="canvas-fit" class="canvas-fit" aria-label="适应画布" title="适应画布（F）"><span aria-hidden="true"></span></button>
+        </div>
+      </div>
+      <div id="node-detail" class="node-detail" hidden>
+        <div id="node-detail-text"></div>
+        <section id="node-crew-list" class="node-crew-list" aria-label="节点施工人员" hidden></section>
+        <button type="button" id="clear-node" class="secondary"><span>清除选中</span></button>
+      </div>
+      <section class="transport" aria-label="播放控制">
+        <div class="transport-controls">
+          <button type="button" id="back" class="transport-button" aria-label="上一步"></button>
+          <button type="button" id="play" class="transport-button primary"><span class="visually-hidden">播放</span></button>
+          <button type="button" id="next" class="transport-button" aria-label="下一步"></button>
+        </div>
+        <div class="progress">
+          <div class="transport-rail" aria-hidden="true">
+            <div class="transport-milestones" id="transport-milestones"></div>
+            <div class="transport-energy"></div>
+          </div>
+          <input type="range" id="seek" min="0" value="0" aria-label="回放进度">
+        </div>
+        <output class="transport-clock" id="transport-clock" for="seek" aria-label="已播放时间与总时长" aria-live="off"><span id="transport-elapsed" class="elapsed">00:00</span><span aria-hidden="true"> / </span><span id="transport-total">00:00</span></output>
+        <label class="speed"><span class="visually-hidden">播放倍速</span>
+          <select id="speed" aria-label="播放倍速">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="1.5">1.5×</option>
+            <option value="2">2×</option>
+            <option value="2.5">2.5×</option>
+            <option value="3">3×</option>
+            <option value="3.5">3.5×</option>
+            <option value="4">4×</option>
+          </select>
+        </label>
+      </section>
+    </section>
+
+    <div class="readout">
+      <details class="timeline" open>
+        <summary>施工时间线</summary>
+        <div class="replay-tools">
+          <button type="button" id="overview" class="secondary"><span>项目总览</span></button>
+          <button type="button" id="scope" class="secondary"><span>定位本次变更</span></button>
+          <output id="counter" for="seek"></output>
+          <span id="coverage" class="tag"></span>
+        </div>
+        <ol id="steps" class="steps"></ol>
+        <details id="gaps" hidden><summary>记录缺口</summary><ul id="gap-list"></ul></details>
+      </details>
+      <section class="details" aria-labelledby="step-title">
+        <h2 class="panel-title">步骤与文件</h2>
+        <div id="activity" class="activity" hidden>
+          <p id="activity-summary"></p>
+          <div id="activity-steps" class="activity-steps"></div>
+        </div>
+        <button type="button" id="return-to-step" class="secondary" hidden><span>返回当前步骤</span></button>
+        <h3 id="step-title" aria-live="polite"></h3>
+        <div class="step-top">
+          <span id="step-type" class="tag"></span><span id="step-agent" class="tag" hidden></span>
+        </div>
+        <div class="step-meta" id="step-meta" hidden>
+          <time id="step-time"></time>
+          <button type="button" id="step-code" class="step-code" aria-controls="step-changes" aria-expanded="false" hidden><span>查看代码</span></button>
+        </div>
+        <details id="step-context" class="step-context" open>
+          <summary>步骤摘要</summary>
+          <p id="step-summary"></p>
+          <details class="relation-detail" id="relation-detail" hidden>
+            <summary>关联节点与链路</summary>
+            <div id="step-relations" class="relations" hidden></div>
+          </details>
+          <details id="evidence-block" class="evidence" hidden>
+            <summary>过程证据</summary><ul id="step-evidence"></ul>
+          </details>
+        </details>
+        <section id="step-changes" class="step-changes" aria-label="代码变更" hidden>
+          <p id="step-code-preview" class="code-preview" hidden>以下是该步骤完成时记录的代码差异。</p>
+          <div id="change-files"></div>
+        </section>
+      </section>
+    </div>
+    </div>
+  </main>
+  <script type="application/json" id="replay-data"><!--REPLAY_DATA--></script>
+  <script><!--REPLAY_SCRIPT--></script>
+</body>
+</html>

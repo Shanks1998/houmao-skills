@@ -1,0 +1,4 @@
+interface:
+  display_name: "task-visualize"
+  short_description: "在完整项目架构图中回放任务施工，查看并行 Agent 和每一步的代码差异"
+  default_prompt: "用 $task-visualize 记录这次任务，生成完整架构图、变更定位和可展开代码差异的施工回放。"

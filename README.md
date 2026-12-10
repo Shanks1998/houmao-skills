@@ -1,9 +1,9 @@
 <h1 align="center">Houmao Skills</h1>
 
-<p align="center"><strong>猴毛 Agent Studio 创作技能</strong></p>
+<p align="center"><strong>猴毛 Agent Studio 创作与项目协作技能</strong></p>
 
 <p align="center">
-  <a href="#技能目录"><img src="https://img.shields.io/badge/Skills-3-087F69?style=flat-square" alt="3 个技能"></a>
+  <a href="#技能目录"><img src="https://img.shields.io/badge/Skills-4-087F69?style=flat-square" alt="4 个技能"></a>
   <a href="https://agentskills.io/"><img src="https://img.shields.io/badge/Agent_Skills-Standard-5746A0?style=flat-square" alt="Agent Skills 标准"></a>
   <a href="https://houmao.com/"><img src="https://img.shields.io/badge/Houmao-Agent_Studio-24394B?style=flat-square" alt="猴毛 Agent Studio"></a>
 </p>
@@ -12,7 +12,7 @@
   <a href="#安装">安装</a> · <a href="#上手示例">上手示例</a> · <a href="#示例文件">示例文件</a>
 </p>
 
-用 Codex 或 Claude Code 生成智能体、独立技能和自定义对话页面，再把生成的文件导入猴毛 Agent Studio。
+用 Codex 或 Claude Code 生成可导入猴毛 Agent Studio 的智能体、独立技能和自定义对话页面，也可以记录软件项目的施工过程并生成离线回放。
 
 ## 技能目录
 
@@ -21,12 +21,13 @@
 | [创建智能体](houmao-agent-creator/SKILL.md)<br>`houmao-agent-creator` | 从需求或专家资料设计角色、推荐问题和工作台 | 智能体 ZIP |
 | [制作技能](houmao-skill-creator/SKILL.md)<br>`houmao-skill-creator` | 给现有智能体增加问答规则、脚本或工作台能力 | 提示词 `SKILL.md` 或技能 ZIP |
 | [定制对话页面](houmao-customize-agent-creator/SKILL.md)<br>`houmao-customize-agent-creator` | 配置对话首页，或用猴毛 SDK 制作完整对话前端 | 前端 ZIP 或包含页面的智能体 ZIP |
+| [项目施工回放](task-visualize/SKILL.md)<br>`task-visualize` | 在项目架构图上回放任务步骤、并行 Agent 工作和代码变更 | 离线 `replay.html`、架构基线 `graph.json`、施工日志 `events.jsonl` |
 
 ## 安装
 
 在有文件和终端权限的 Codex 或 Claude Code 中发送这条指令。
 
-> 请从 https://github.com/Shanks1998/houmao-skills 安装全部三个技能到当前工具的技能目录，保留每个目录中的 `references/`、`scripts/` 和 `assets/`（如有），并让三个技能目录位于同一级。
+> 请从 https://github.com/Shanks1998/houmao-skills 安装四个技能到当前工具的技能目录，完整保留每个技能的目录结构，并让四个技能目录位于同一级。
 
 <details>
 <summary>手动安装</summary>
@@ -37,7 +38,7 @@
 git clone https://github.com/Shanks1998/houmao-skills.git
 ```
 
-将三个技能目录复制到下表的目标路径，保留原有目录结构。每个技能的 `SKILL.md` 应直接位于该技能目录下，例如 `.agents/skills/houmao-skill-creator/SKILL.md`。
+将需要的技能目录复制到下表的目标路径，保留原有目录结构。每个技能的 `SKILL.md` 应直接位于该技能目录下，例如 `.agents/skills/task-visualize/SKILL.md`。
 
 | 工具 | 个人使用 | 当前项目使用 |
 | --- | --- | --- |
@@ -67,6 +68,12 @@ git clone https://github.com/Shanks1998/houmao-skills.git
 > 用 `houmao-customize-agent-creator` 从田间笔记示例开始，做一个手机优先的巡检对话页。保留历史会话和照片附件，生成独立的前端 ZIP。
 
 在草稿的「技能 → 完整对话前端包」上传 ZIP，用「试用」检查消息发送、回复和历史恢复。标题、介绍和快捷卡片可通过首页配置修改。[完整对话前端和 SDK](houmao-customize-agent-creator/references/full-frontend.md) · [首页配置](houmao-customize-agent-creator/references/frontend.md)
+
+### 回放项目施工过程
+
+> 用 `task-visualize` 记录这次功能开发，在项目架构图上标出变更，按实际发生顺序回放各 Agent 的操作，并能展开每一步的代码差异。
+
+生成回放需要 Node.js 18 或更新版本，无需安装依赖。用浏览器打开 `replay.html` 可离线播放，也可以继续向 `events.jsonl` 追加记录后重新生成页面。[数据格式与生成命令](task-visualize/references/format.md)
 
 ## 示例文件
 
