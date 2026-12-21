@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import importlib
 import io
+import json
 import os
 import re
 import stat
@@ -20,6 +21,9 @@ _NATIVE_SKILL_PARSER = "app.services.factory_skill_package"
 _NATIVE_AGENT_PARSER = "app.services.factory_studio_import"
 _PARSER_SOURCE = Path("backend/app/services/factory_skill_package.py")
 _AGENT_MANIFEST = "houmao-agent.json"
+_FRONTEND_MANIFEST = "houmao-frontend.json"
+_FRONTEND_ENTRY = "index.html"
+_MAX_FRONTEND_BYTES = 2 * 1024 * 1024
 _BLOCKED_NAMES = {
     ".aws",
     ".azure",
@@ -140,6 +144,47 @@ def read_regular_file(path: Path, info: os.stat_result) -> bytes:
     return data
 
 
+def unique_json_object(items: list[tuple[str, object]]) -> dict[str, object]:
+    result = dict(items)
+    if len(result) != len(items):
+        raise ValueError("Duplicate JSON keys.")
+    return result
+
+
+def read_frontend_files(source: Path) -> dict[str, bytes]:
+    if linked(source.lstat()) or not source.is_dir():
+        raise PackageError("The source must be an ordinary directory.")
+    sizes = {_FRONTEND_MANIFEST: 4096, _FRONTEND_ENTRY: _MAX_FRONTEND_BYTES}
+    if {path.name for path in source.iterdir()} != sizes.keys():
+        raise PackageError("The frontend source must contain only houmao-frontend.json and index.html.")
+    files = {}
+    for name, limit in sizes.items():
+        path = source / name
+        info = path.lstat()
+        if linked(info) or not 0 < info.st_size <= limit:
+            raise PackageError(f"{name} is empty, linked, or larger than the format allows.")
+        files[name] = read_regular_file(path, info)
+    try:
+        manifest = json.loads(
+            files[_FRONTEND_MANIFEST].decode("utf-8-sig"),
+            object_pairs_hook=unique_json_object,
+        )
+    except (ValueError, RecursionError):
+        raise PackageError("houmao-frontend.json must be valid UTF-8 JSON with unique keys.") from None
+    expected = {"schema_version": 1, "kind": "houmao-frontend", "entry": _FRONTEND_ENTRY}
+    if isinstance(manifest, dict) and "response_mode" in manifest:
+        raise PackageError("Set config.response_mode in houmao-agent.json, not houmao-frontend.json.")
+    if manifest != expected or type(manifest["schema_version"]) is not int:
+        raise PackageError("houmao-frontend.json must declare schema_version 1, kind houmao-frontend, and entry index.html.")
+    try:
+        html = files[_FRONTEND_ENTRY].decode("utf-8")
+    except UnicodeError:
+        raise PackageError("index.html must be UTF-8.") from None
+    if not html.strip() or "\x00" in html:
+        raise PackageError("index.html must contain non-empty HTML without NUL characters.")
+    return files
+
+
 def read_source_files(source: Path, native, *, agent: bool) -> dict[str, bytes]:
     if linked(source.lstat()) or not source.is_dir():
         raise PackageError("The source must be an ordinary directory.")
@@ -257,8 +302,25 @@ def save_archive(destination: Path, content: bytes) -> None:
         temp_path.unlink(missing_ok=True)
 
 
+def validate_studio_archive(kind: str, filename: str, content: bytes) -> int:
+    agent_parser = importlib.import_module(_NATIVE_AGENT_PARSER)
+    try:
+        if kind == "frontend":
+            agent_parser.parse_studio_frontend_package(filename, content)
+            return 0
+        result = agent_parser.parse_studio_import(filename, content)
+        if "response_mode" not in (result.agent_fields or ()):
+            raise PackageError(
+                'Set config.response_mode in houmao-agent.json to "fast" '
+                'for direct answers or "auto" for mixed or complex tasks.'
+            )
+        return len(result.config.skills)
+    except agent_parser.FactoryStudioImportError as exc:
+        raise PackageError(str(exc)) from None
+
+
 def package(
-    kind: str, source: Path, destination: Path, repository: Path
+    kind: str, source: Path, destination: Path, repository: Path | None = None
 ) -> tuple[int, str]:
     source, destination = source.absolute(), destination.absolute()
     if destination.suffix.casefold() != ".zip":
@@ -268,9 +330,19 @@ def package(
             "Choose a ZIP destination outside the package source directory."
         )
 
+    if kind == "frontend":
+        content = make_archive(read_frontend_files(source))
+        if repository is not None:
+            sys.path.insert(0, str(repository / "backend"))
+            validate_studio_archive(kind, destination.name, content)
+        save_archive(destination, content)
+        return 0, hashlib.sha256(content).hexdigest()
+
+    if repository is None:
+        raise PackageError("Agent and skill packages require an Agri-Agent checkout.")
     sys.path.insert(0, str(repository / "backend"))
     native = importlib.import_module(_NATIVE_SKILL_PARSER)
-    files = read_source_files(source, native, agent=kind != "skill")
+    files = read_source_files(source, native, agent=kind == "agent")
     if kind == "agent":
         if _AGENT_MANIFEST not in files:
             raise PackageError(
@@ -285,26 +357,15 @@ def package(
     if len(content) > native.MAX_PACKAGE_BYTES:
         raise PackageError("The output exceeds the 20 MiB upload limit.")
     if kind == "skill":
-        result = native.import_skill_package(destination.name, content)
-        if workbenches := result.get("workbenches"):
-            native.merge_skill_workbenches({}, workbenches)
+        try:
+            result = native.import_skill_package(destination.name, content)
+            if workbenches := result.get("workbenches"):
+                native.merge_skill_workbenches({}, workbenches)
+        except native.FactorySkillPackageError as exc:
+            raise PackageError(str(exc)) from None
         skill_count = len(result["skills"])
     else:
-        agent_parser = importlib.import_module(_NATIVE_AGENT_PARSER)
-        try:
-            if kind == "frontend":
-                agent_parser.parse_studio_frontend_package(destination.name, content)
-                skill_count = 0
-            else:
-                result = agent_parser.parse_studio_import(destination.name, content)
-                if "response_mode" not in (result.agent_fields or ()):
-                    raise PackageError(
-                        'Set config.response_mode in houmao-agent.json to "fast" '
-                        'for direct answers or "auto" for mixed or complex tasks.'
-                    )
-                skill_count = len(result.config.skills)
-        except agent_parser.FactoryStudioImportError as exc:
-            raise PackageError(str(exc)) from None
+        skill_count = validate_studio_archive(kind, destination.name, content)
     save_archive(destination, content)
     return skill_count, hashlib.sha256(content).hexdigest()
 
@@ -323,11 +384,13 @@ def main() -> int:
     )
     arguments = parser.parse_args()
     try:
+        use_backend = arguments.kind != "frontend" or arguments.repo is not None
+        repository = find_repository(arguments.repo) if use_backend else None
         count, digest = package(
             arguments.kind,
             arguments.source,
             arguments.destination,
-            find_repository(arguments.repo),
+            repository,
         )
     except PackageError as exc:
         parser.exit(1, f"Packaging failed: {exc}\n")
@@ -351,7 +414,8 @@ def main() -> int:
             f"Packaging failed: {type(exc).__name__}. Check the source and package contract.\n",
         )
     if arguments.kind == "frontend":
-        print(f"Frontend ZIP validated. SHA-256: {digest}")
+        validator = "Studio import parser" if repository is not None else "local package format"
+        print(f"Frontend ZIP validated ({validator}). SHA-256: {digest}")
     else:
         print(f"{arguments.kind} ZIP validated with {count} skill(s). SHA-256: {digest}")
     return 0

@@ -55,7 +55,13 @@ git clone https://github.com/Shanks1998/houmao-skills.git
 
 > 用 `houmao-agent-creator` 做一个田间巡检助手。先确认地块、时间和现场观察，再整理巡检记录和回访清单。生成三个推荐问题和一个完整智能体 ZIP。
 
-创建技能会根据任务选择回复模式，并写入完整智能体包。日常答疑用快速模式，经常需要调研、核对材料或综合分析的智能体用自动模式。也可以在创建时指定模式。
+Agent Creator 根据任务选择[回复模式](houmao-agent-creator/SKILL.md#判断回复模式)，也可以由创建者指定。日常答疑用快速模式，经常需要调研、核对材料或综合分析的智能体用自动模式。
+
+| 交付物 | 导入后的回复模式 |
+| --- | --- |
+| 完整智能体 ZIP，含可选的技能或自定义页面 | 读取 `houmao-agent.json` 中的 `config.response_mode`，`fast` 为快速，`auto` 为自动 |
+| 独立技能 ZIP 或 `SKILL.md` | 保留当前草稿设置 |
+| 独立前端 ZIP | 保留当前草稿设置 |
 
 在猴毛首页选择「创建智能体」，在第一步「技能」上传 ZIP。检查名称、推荐问题、工作台设置和「智能体信息 → 高级选项」中的回复模式，再用「试用」完成一次巡检记录。[智能体包格式](houmao-agent-creator/references/bundle.md)
 
@@ -84,12 +90,12 @@ git clone https://github.com/Shanks1998/houmao-skills.git
 | [田间笔记](houmao-customize-agent-creator/assets/field-notebook-frontend/) · [信号台](houmao-customize-agent-creator/assets/signal-desk-frontend/) | 技能 → 完整对话前端包 |
 | [田间巡检智能体](houmao-customize-agent-creator/assets/field-inspection-agent/) | 创建智能体 → 技能 |
 
-在仓库根目录运行下面的命令，用 Python 3 把「田间笔记」打成前端 ZIP。
+在仓库根目录运行下面的命令，用 Python 3.10 及以上版本把「田间笔记」打成前端 ZIP。
 
 ```sh
-python -c "import shutil; shutil.make_archive('field-notebook-frontend', 'zip', 'houmao-customize-agent-creator/assets/field-notebook-frontend')"
+python houmao-skill-creator/scripts/package_houmao.py frontend houmao-customize-agent-creator/assets/field-notebook-frontend field-notebook-frontend.zip
 ```
 
-打包其他示例时，同样压缩示例目录内的文件。前端 ZIP 的根目录包含 `houmao-frontend.json` 和 `index.html`，智能体 ZIP 的根目录包含 `houmao-agent.json`。上传后由 Studio 校验并在草稿中试用。具有 Agri-Agent 源码和后端 Python 环境的开发者也可以使用打包工具的 `--repo` 参数做静态校验。[打包工具](houmao-skill-creator/scripts/package_houmao.py)
+三个 Creator 共用[打包工具](houmao-skill-creator/scripts/package_houmao.py)。`frontend` 用 Python 标准库校验，传入 `--repo` 可增加 Studio 原生校验。`agent` 和 `skill` 需要 Agri-Agent 源码和后端 Python 环境。没有源码时，按各自的格式压缩目录内的文件，在 Studio 上传并核对草稿。
 
 前端 SDK、脚本沙箱、附件和工作台能力取决于目标 Studio 版本与发布入口。创作完成后，可以在 Studio 试用或提交发布。[打开猴毛 AI](https://houmao.com/)

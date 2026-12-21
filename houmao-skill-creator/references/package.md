@@ -26,6 +26,8 @@ references/workflow.md   仅在需要的情况下提供
 
 ## 按需配置工作台
 
+工作台按钮可以触发技能执行。挂载按钮、脚本或文件不会更改所属智能体的回复模式。独立技能包不应包含 `houmao-agent.json`。若需随智能体一起交付，先打包技能，再在[完整包清单](../../houmao-agent-creator/references/bundle.md#回复模式)的 `skills` 数组中引用。
+
 在 `houmao.skill.json` 中添加可选的 `workbench`。工作台开启、资料卡开启与锁定、分区和按钮、文件模板是独立的选择。下面的提示词技能需要关联两个可维护文件及一个快捷按钮。
 
 ```json

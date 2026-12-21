@@ -6,6 +6,8 @@
 
 ## 字段
 
+以下字段只描述 `config.frontend`。完整智能体的 [回复模式](../../houmao-agent-creator/references/bundle.md#回复模式) 写在同级的 `config.response_mode`。例如田间巡检示例默认 `fast`，改成需要对照历次记录和多份报告的分析助手时，可将同一清单中的模式改为 `auto`。
+
 | 字段 | 类型和限制 | 作用 |
 | --- | --- | --- |
 | `version` | 必填整数 `1` | 页面配置版本 |

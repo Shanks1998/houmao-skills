@@ -24,12 +24,20 @@ index.html
 将示例目录里的两个文件一起压缩成 ZIP。从 houmao-skills 仓库根目录运行下面的命令可打包田间笔记示例。
 
 ```sh
-python -c "import shutil; shutil.make_archive('field-notebook-frontend', 'zip', 'houmao-customize-agent-creator/assets/field-notebook-frontend')"
+python houmao-skill-creator/scripts/package_houmao.py frontend houmao-customize-agent-creator/assets/field-notebook-frontend field-notebook-frontend.zip
 ```
 
 进入 Studio 的创建或编辑流程，在第一步「技能」的「完整对话前端包」中点击「上传前端包」。用「试用」查看当前草稿。可以在这里替换或移除前端包。更新面向使用者的页面需提交 Studio 发布流程，发布版本绑定对应的前端包。前端包随已有 [完整智能体 ZIP](../../houmao-agent-creator/references/bundle.md) 一起交付时，将 `index.html` 放在 `frontend/index.html`，并在 `houmao-agent.json` 根对象加上 `"frontend_package": "frontend/index.html"`。省略声明时沿用草稿现有包，`frontend_package` 为 `null` 时请求移除。未配置完整包时可继续使用[首页配置](frontend.md)或默认页面。
 
+## 随智能体导入
+
+完整智能体包把 `config.response_mode` 和根字段 `frontend_package` 分开声明。复制[田间巡检示例](../assets/field-inspection-agent/houmao-agent.json)的整个目录，按实际任务选择回复模式，再把页面保存为 `frontend/index.html` 并补上根字段。不要嵌套独立前端 ZIP 或附加 `houmao-frontend.json`。
+
+独立前端包只需 Python 3.10 及以上版本即可本地检查格式。有 Agri-Agent 工作树及后端 Python 环境时，加上 `--repo <工作树>` 运行 Studio 原生校验。在已选定回复模式的草稿上传独立前端后，重新打开并确认页面更新、原模式保留。
+
 ## 桥接 SDK
+
+SDK 中的 `mode` 表示试用或已发布环境，取值为 `trial` 或 `live`。回复模式由智能体配置决定。
 
 宿主在页面脚本之前注入 `window.Houmao`。初始状态使用 `getState()`，随后通过 `onState(listener)` 接收状态快照。订阅返回取消函数。状态已根据当前智能体、入口和用户权限过滤，`trial` 表示 Studio 试用草稿，`live` 表示已发布的用户入口。
 
