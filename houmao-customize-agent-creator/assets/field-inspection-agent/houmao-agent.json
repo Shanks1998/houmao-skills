@@ -3,6 +3,7 @@
   "kind": "houmao-agent",
   "config": {
     "display_name": "田间巡检助手",
+    "response_mode": "fast",
     "description": "把田间观察整理成可核对的巡检记录，并列出下次回访的观察项。",
     "starter_questions": ["帮我整理今天的巡检记录。", "帮我列一份下次回访的核对清单。"],
     "frontend": {

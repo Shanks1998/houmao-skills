@@ -297,6 +297,11 @@ def package(
                 skill_count = 0
             else:
                 result = agent_parser.parse_studio_import(destination.name, content)
+                if "response_mode" not in (result.agent_fields or ()):
+                    raise PackageError(
+                        'Set config.response_mode in houmao-agent.json to "fast" '
+                        'for direct answers or "auto" for mixed or complex tasks.'
+                    )
                 skill_count = len(result.config.skills)
         except agent_parser.FactoryStudioImportError as exc:
             raise PackageError(str(exc)) from None

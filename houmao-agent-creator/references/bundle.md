@@ -17,6 +17,7 @@ avatar.png
   "kind": "houmao-agent",
   "config": {
     "display_name": "项目进展助手",
+    "response_mode": "auto",
     "description": "维护项目资料并梳理下一步。",
     "starter_questions": ["当前项目进展如何？", "本周里程碑已经完成"],
     "workbench": {
@@ -73,7 +74,7 @@ avatar.png
 }
 ```
 
-配置支持 `display_name`、`description`、`starter_questions`、`workbench` 和可选的 [`frontend`](../../houmao-customize-agent-creator/references/frontend.md)。角色、风格和共享背景使用三个 UTF-8 文档。嵌入式技能可用 `skills/` 下的 `.zip` 或 `.md`，无需技能时写空数组。工作台技能按钮的 `skill_id` 填包内路径，Studio 在导入时匹配该包内唯一技能并替换成真实 ID。头像可省略，提供时使用根目录的 PNG、JPEG 或 WebP 文件。单包最多 30 个技能。上传压缩包上限为 20 MiB，头像上限为 5 MiB。
+配置支持 `display_name`、`response_mode`、`description`、`starter_questions`、`workbench` 和可选的 [`frontend`](../../houmao-customize-agent-creator/references/frontend.md)。角色、风格和共享背景使用三个 UTF-8 文档。嵌入式技能可用 `skills/` 下的 `.zip` 或 `.md`，无需技能时写空数组。工作台技能按钮的 `skill_id` 填包内路径，Studio 在导入时匹配该包内唯一技能并替换成真实 ID。头像可省略，提供时使用根目录的 PNG、JPEG 或 WebP 文件。单包最多 30 个技能。上传压缩包上限为 20 MiB，头像上限为 5 MiB。
 
 当智能体需要替换整个对话页，在清单根对象加入 `"frontend_package": "frontend/index.html"` 并附上相应的自包含 HTML。使用[猴毛完整前端包规范](../../houmao-customize-agent-creator/references/full-frontend.md)连接会话和消息接口。独立前端包可在 Studio 更新当前草稿的页面，也可通过完整智能体包一起交付。
 
@@ -82,6 +83,12 @@ avatar.png
 `files` 声明工作台文件模板。为每份文件分配唯一、稳定的 `id`，名称 `name` 用于展示。表格 `spreadsheet` 用 `columns` 声明首行的有序列名，可设置 `sheet_name`。文档 `document` 可设置纯文本 `initial_text`。同一智能体可声明多份文件，内容由每位使用者独立维护。模板用于初始化文件。已有内容保留，运行时读取实际文件及表头。修改模板或名称时沿用代表同一用途的 ID。只在确实新增用途时分配新的 ID。
 
 `profile_card.title` 由作者自由命名。例如把「项目进度」改成「进展手记」时，只改 `title`，沿用 `milestone`、`next_steps` 等字段 ID 和既有值。将已配置的字段 ID、类型和用户约定交给 [技能运行规范](../../houmao-skill-creator/references/runtime.md)。示例因需维护项目资料而解锁，实际是否自动填写取决于用户需求和技能的写入约定。
+
+## 回复模式
+
+完整智能体包在 `config` 中显式写入 `response_mode`。按[主要任务](../SKILL.md#判断回复模式)判断。上例要跨台账和决议梳理项目进展，因此使用 `"auto"`。若只解释项目术语，使用 `"fast"`。这两项均为小写字符串，不能写中文、`work`、布尔值或顶层字段。
+
+旧包省略该项时，Studio 新建草稿默认快速，导入已有草稿保留原选择。单独的技能或前端 ZIP 不设置回复模式。新包打包校验会提示补齐选择。上传后可在「智能体信息 → 高级选项」修改并保存。
 
 ## 打包并试用
 
