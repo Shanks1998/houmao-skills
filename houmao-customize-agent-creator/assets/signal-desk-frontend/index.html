@@ -22,14 +22,16 @@
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
-    body { margin: 0; }
+    body { margin: 0; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
     h1, h2, h3, p { margin: 0; }
     button, textarea { font: inherit; }
     button, summary, .jump { cursor: pointer; }
     button:disabled { cursor: default; opacity: .66; }
-    :focus-visible { outline: 3px solid #557efe; outline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    .top-action:focus-visible, .log-scroll:focus-visible { outline-color: var(--apricot); }
+    .control:active:not(:disabled) { box-shadow: inset 0 0 0 2px currentColor; }
     .wrap { max-inline-size: 92rem; margin-inline: auto; padding-inline: var(--margin); }
-    .masthead { color: #fff; background: var(--blue); }
+    .masthead { color: #fff; background: var(--blue); padding-block-start: env(safe-area-inset-top); }
     .bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; padding-block: 1rem; }
     .brand { display: inline-flex; align-items: center; gap: .65rem; font-size: 1rem; font-weight: 750; }
     .signal { inline-size: 1.6rem; block-size: 1rem; flex: none; display: flex; align-items: center; gap: 3px; }
@@ -43,9 +45,7 @@
       color: var(--navy); background: var(--sand); font-weight: 650; line-height: 1.3;
       text-align: start; overflow-wrap: anywhere; text-decoration: none;
     }
-    .control:hover:not(:disabled) { background: #ddd9ca; }
-    .top-action { color: white; background: #ffffff19; border-color: #ffffff6b; }
-    .top-action:hover:not(:disabled) { background: #ffffff31; }
+    .top-action { color: white; background: #ffffff19; border-color: #ffffffad; }
     details { position: relative; max-inline-size: 100%; }
     summary { list-style: none; }
     summary::-webkit-details-marker { display: none; }
@@ -55,31 +55,35 @@
     .history-panel nav { display: grid; gap: .75rem; }
     .history-panel button { justify-content: start; }
     .history-panel [aria-current='true'] { color: white; background: var(--blue); }
-    .history-panel [aria-current='true']:hover:not(:disabled) { background: #112f83; }
-    .intro { padding-block: clamp(1.5rem, 4.5vw, 4rem); }
-    .intro h1 { color: var(--blue); font-size: clamp(2.35rem, 6vw, 5.1rem); line-height: 1.13; letter-spacing: -.055em; overflow-wrap: anywhere; }
-    .intro p { max-inline-size: 40ch; margin-block-start: .75rem; color: var(--dim); line-height: 1.6; }
+    .intro { padding-block: clamp(1.25rem, 3vw, 3rem); }
+    .intro h1 { color: var(--blue); font-size: clamp(2rem, 1.4rem + 3vw, 4.25rem); line-height: 1.2; letter-spacing: -.025em; text-wrap: balance; }
+    .intro p { max-inline-size: 36rem; margin-block-start: .6rem; color: var(--dim); line-height: 1.6; text-wrap: pretty; }
     .desk { display: grid; gap: 1.5rem; padding-block-end: max(1.5rem, env(safe-area-inset-bottom)); }
     .dispatch, .log-panel { min-inline-size: 0; border-radius: .7rem; }
-    .dispatch { display: grid; align-content: start; gap: 1.5rem; }
-    .dispatch h2, .log-panel h2 { font-size: clamp(1.3rem, 2.4vw, 1.8rem); line-height: 1.25; overflow-wrap: anywhere; }
+    .dispatch { display: grid; align-content: start; gap: 1.25rem; }
+    .dispatch h2, .log-panel h2 { font-size: clamp(1.25rem, 1rem + 1vw, 1.65rem); line-height: 1.3; overflow-wrap: anywhere; }
     form { display: grid; gap: 1rem; }
     .field { display: grid; gap: .5rem; }
-    .field label { font-weight: 650; }
+    textarea::placeholder { color: var(--dim); }
     textarea { display: block; inline-size: 100%; min-inline-size: 0; min-block-size: 7.5rem; padding: .9rem; border: 1px solid #7d8999; border-radius: .45rem; background: #fffefa; color: var(--navy); line-height: 1.6; resize: vertical; }
     .tools { align-items: stretch; }
     .send { flex: 1 1 9rem; background: var(--blue); color: white; }
-    .send:hover:not(:disabled) { background: #12317f; }
-    .send::after { content: '↗'; margin-inline-start: .75rem; }
+    @media (hover: hover) {
+      .control:hover:not(:disabled) { background: #ddd9ca; }
+      .top-action:hover:not(:disabled) { background: #ffffff31; }
+      .send:hover:not(:disabled), .history-panel [aria-current='true']:hover:not(:disabled) { background: #112f83; }
+    }
     .status { color: var(--dim); font-size: .9rem; line-height: 1.5; overflow-wrap: anywhere; }
-    .status:empty, .files:empty { display: none; }
+    .status:empty { margin-block-start: -1rem; }
+    .files:empty { display: none; }
     .status.error { color: #9f2423; }
-    .files { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .75rem; }
-    .files .control { font-size: .88rem; }
+    .files { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; max-block-size: min(9rem, 22vh); overflow: auto; }
+    .files li { min-inline-size: 0; max-inline-size: 100%; }
+    .files .control { font-size: .88rem; outline-offset: -3px; }
     .examples { display: grid; gap: .75rem; }
     .examples h3 { font-size: .9rem; color: var(--dim); }
     .examples .control { justify-content: start; }
-    .examples .control::after { content: '+'; margin-inline-start: auto; padding-inline-start: .75rem; }
+    .examples span { margin-inline-start: auto; padding-inline-start: .75rem; }
     .jump { inline-size: fit-content; }
     .log-panel { background: var(--navy); color: var(--light); padding: clamp(1rem, 3vw, 2rem); min-block-size: 16rem; }
     .log-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1.5rem; margin-block-end: 1.5rem; }
@@ -95,6 +99,11 @@
     .message p { white-space: pre-wrap; line-height: 1.65; }
     .message .attached { font-size: .88rem; }
     .footer { display: flex; flex-wrap: wrap; gap: .75rem; padding-block-end: max(1rem, env(safe-area-inset-bottom)); }
+    @media (max-width: 30em) {
+      .bar { padding-block: .65rem; }
+      .bar-actions { gap: .4rem; }
+      .top-action { font-size: .9rem; padding-inline: .6rem; }
+    }
     @media (min-width: 52em) {
       .desk { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
       .dispatch { padding-block: .5rem; padding-inline-end: clamp(0rem, 2vw, 2rem); }
@@ -134,10 +143,9 @@
     </header>
     <div class="desk">
       <section class="dispatch" aria-labelledby="dispatch-title">
-        <h2 id="dispatch-title">发送观测</h2>
+        <h2 id="dispatch-title"><label for="message">现场观测</label></h2>
         <form id="composer">
           <div class="field">
-            <label for="message">现场信息</label>
             <textarea id="message" rows="4" maxlength="8000" placeholder="例如：09:20，北码头 B2，照明灯不亮，已通知值班员。" disabled></textarea>
           </div>
           <input type="file" id="files" multiple hidden>
@@ -152,8 +160,8 @@
         </form>
         <section class="examples" id="examples" aria-labelledby="examples-title">
           <h3 id="examples-title">填入提示</h3>
-          <button class="control" type="button" disabled data-prompt="把我提供的时间、位置、现场情况和处理进度整理成一份巡查交接。缺失信息请留空。">整理巡查交接</button>
-          <button class="control" type="button" disabled data-prompt="根据我提供的现场记录，列出下次要回访的地点、核对事项和待补信息。">列出回访事项</button>
+          <button class="control" type="button" disabled data-prompt="把我提供的时间、位置、现场情况和处理进度整理成一份巡查交接。缺失信息请留空。">整理巡查交接<span aria-hidden="true">+</span></button>
+          <button class="control" type="button" disabled data-prompt="根据我提供的现场记录，列出下次要回访的地点、核对事项和待补信息。">列出回访事项<span aria-hidden="true">+</span></button>
         </section>
       </section>
       <section class="log-panel" aria-labelledby="log-title">
@@ -161,7 +169,7 @@
           <h2 id="log-title">对话记录</h2>
           <p class="channel" id="thread-title">新记录</p>
         </header>
-        <div class="log-scroll" id="transcript" tabindex="0" aria-label="对话记录">
+        <div class="log-scroll" id="transcript" role="region" tabindex="0" aria-label="对话记录">
           <div class="empty" id="empty"><strong>等待第一条观测</strong><span>发送后，消息和回执会出现在这里。</span></div>
           <div class="messages" id="messages" role="log" aria-label="消息"></div>
         </div>
@@ -183,7 +191,7 @@
       let state;
       let pendingAction = false;
       let selectedFiles = [];
-      let previousMessages;
+      let previousMessages = [];
       let previousThreads;
 
       function status(text, error = false) {
@@ -223,6 +231,7 @@
             selectedFiles.splice(index, 1);
             renderFiles();
             sync();
+            ui.attach.focus();
           }));
           return item;
         }));
@@ -257,15 +266,18 @@
       }
 
       function showMessages(threadChanged) {
-        const signature = JSON.stringify(state.messages);
-        if (signature === previousMessages && !threadChanged) return;
-        previousMessages = signature;
+        const signatures = state.messages.map(message => JSON.stringify(message));
+        if (threadChanged) {
+          ui.messages.replaceChildren();
+          previousMessages = [];
+        }
         const transcript = ui.transcript;
         const nearBottom = transcript.scrollHeight - transcript.scrollTop - transcript.clientHeight < 96;
         ui.empty.hidden = state.messages.length > 0;
         ui.jump.hidden = !ui.empty.hidden;
         ui.examples.hidden = ui.empty.hidden;
-        ui.messages.replaceChildren(...state.messages.map(message => {
+        state.messages.forEach((message, index) => {
+          if (signatures[index] === previousMessages[index]) return;
           const entry = document.createElement('article');
           entry.className = 'message';
           entry.dataset.role = message.role;
@@ -281,14 +293,22 @@
             file.textContent = '附件 · ' + attachment.name;
             entry.append(file);
           }
-          return entry;
-        }));
+          const old = ui.messages.children[index];
+          if (old) old.replaceWith(entry);
+          else ui.messages.append(entry);
+        });
+        while (ui.messages.childElementCount > signatures.length) ui.messages.lastElementChild.remove();
+        previousMessages = signatures;
         if (nearBottom || threadChanged) transcript.scrollTop = transcript.scrollHeight;
       }
 
       function render(next) {
         const threadChanged = state?.threadId !== next.threadId;
         state = next;
+        if (!state.capabilities.attachments && selectedFiles.length) {
+          selectedFiles = [];
+          renderFiles();
+        }
         document.body.dataset.mode = state.mode;
         document.body.dataset.agent = state.agent.id;
         renderThreads();
@@ -304,7 +324,8 @@
         status('');
         try {
           const result = await action();
-          if (result?.accepted !== false) complete?.(result);
+          if (result?.accepted === false) status(state.error || '未发送。内容已保留，请检查后重试。', true);
+          else complete?.(result);
         } catch (error) {
           status(error?.message || '操作失败，请重试。', true);
         } finally {
@@ -326,6 +347,15 @@
       });
 
       ui.message.addEventListener('input', sync);
+      ui.history.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && ui.history.open) {
+          ui.history.open = false;
+          ui.history.querySelector('summary').focus();
+        }
+      });
+      ui.history.addEventListener('focusout', event => {
+        if (event.relatedTarget && !ui.history.contains(event.relatedTarget)) ui.history.open = false;
+      });
       ui.composer.addEventListener('submit', event => {
         event.preventDefault();
         if (ui.send.disabled) return;
@@ -358,7 +388,12 @@
       ui.workbench.addEventListener('click', () => perform(() => bridge.openWorkbench()));
       ui['new-thread'].addEventListener('click', () => changeThread());
       for (const example of examples) example.addEventListener('click', () => {
-        ui.message.value = example.dataset.prompt;
+        const next = [ui.message.value, example.dataset.prompt].filter(Boolean).join('\n');
+        if (next.length > ui.message.maxLength) {
+          status('加入提示后超过 8000 字，请先精简观测内容。', true);
+          return;
+        }
+        ui.message.value = next;
         ui.message.focus();
         sync();
       });

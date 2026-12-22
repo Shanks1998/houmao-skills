@@ -19,39 +19,50 @@
     * { box-sizing: border-box; }
     body { margin: 0; }
     button, textarea { font: inherit; }
-    button { cursor: pointer; }
+    button { cursor: pointer; min-inline-size: 44px; overflow-wrap: anywhere; }
     button:disabled { cursor: default; opacity: .5; }
-    button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid #527c42; outline-offset: 3px; }
+    button:active:not(:disabled) { box-shadow: inset 0 0 0 2px currentColor; }
+    :focus-visible { outline: 3px solid #426335; outline-offset: 2px; }
+    .sidebar :focus-visible { outline-color: #e3efc2; }
+    .scroll:focus-visible { outline-offset: -4px; }
     [hidden] { display: none !important; }
-    .app { display: grid; grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr); height: 100vh; height: 100dvh; }
-    .sidebar { min-height: 0; display: flex; flex-direction: column; gap: 1rem; padding: 1.25rem; background: var(--green); color: #f8f6ed; }
-    .sidebar h2 { margin: 0; font-size: 1rem; }
+    .app {
+      display: grid; grid-template-columns: min(26%, 18rem) minmax(0, 1fr);
+      height: 100vh; height: 100dvh;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    }
+    .sidebar { min-height: 0; display: flex; flex-direction: column; gap: 1rem; padding: 1.25rem; padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); overflow: auto; background: var(--green); color: #f8f6ed; }
+    .sidebar h2 { margin: 1rem 0 0; font-size: .9rem; color: #d7e5c7; }
     .sidebar-actions { display: grid; gap: .5rem; }
     .sidebar button { text-align: start; color: inherit; background: transparent; border-color: #839483; }
-    .sidebar button:hover { background: #3b5440; }
     .sidebar .new-button { background: #d7e5c7; color: #233625; border: 0; font-weight: 700; }
-    .sidebar .new-button:hover { background: #e8f0db; }
+    .sidebar p:empty { display: none; }
     .sidebar p { margin: 0; color: #e6eadf; font-size: .85rem; line-height: 1.6; }
-    .threads { min-height: 0; display: grid; align-content: start; gap: .4rem; overflow: auto; padding: 4px; margin: -4px; }
-    .threads button { overflow-wrap: anywhere; }
+    .threads { display: grid; gap: .4rem; flex: none; }
+    .threads button { border-color: transparent; }
     .threads button[aria-current="true"] { color: #233625; background: #ecf0e8; }
-    .main { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+    .main { min-height: 0; display: grid; grid-template-rows: auto minmax(6rem, 1fr) auto; grid-template-columns: minmax(0, 1fr); overflow: auto; }
     .topbar { display: flex; align-items: center; gap: .65rem; padding: .75rem 1.25rem; border-bottom: 1px solid var(--line); background: var(--paper); }
-    .identity { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .identity { flex: 1; min-width: 0; overflow-wrap: anywhere; max-block-size: 5rem; overflow: auto; }
     .identity strong { display: block; }
     .identity span { font-size: .82rem; color: var(--muted); }
     .history-switch, .close-history { display: none; }
     .button { min-height: 44px; padding: .5rem .85rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--paper); color: inherit; }
-    .button:hover { background: var(--green-light); }
     .primary { background: var(--green); border-color: var(--green); color: #fff; }
-    .primary:hover { background: #3b5440; }
+    @media (hover: hover) {
+      .button:hover:not(:disabled) { background: var(--green-light); }
+      .sidebar button:hover:not(:disabled), .primary:hover:not(:disabled) { background: #3b5440; color: white; }
+    }
     .scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: clamp(.9rem, 3vw, 2rem); }
-    .content { max-width: 52rem; margin: 0 auto; }
-    .intro { margin-top: clamp(.3rem, 4vh, 2.5rem); padding: clamp(1rem, 4vw, 3rem); border: 1px solid var(--line); border-top: 4px solid #648052; border-radius: 1.2rem; background: var(--paper); }
-    .intro h1 { margin: 0; font-size: clamp(2rem, 6vw, 4rem); line-height: 1.05; letter-spacing: -.05em; }
-    .intro p { max-width: 38rem; margin: 1rem 0 0; color: var(--muted); line-height: 1.7; }
-    .suggestions { display: grid; gap: .65rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1rem; }
-    .suggestions button { min-height: 56px; font-weight: 650; text-align: start; }
+    .content { max-width: 46rem; margin: 0 auto; container-type: inline-size; }
+    .intro { padding-block: clamp(.5rem, 5vh, 4rem) 1.5rem; }
+    .landscape { display: block; width: 100%; height: auto; margin-block-end: 1.75rem; }
+    .intro h1 { margin: 0; font-size: clamp(1.6rem, 1.15rem + 2.3vw, 2.7rem); line-height: 1.3; letter-spacing: -.025em; text-wrap: balance; color: var(--green); }
+    .intro p { margin: .75rem 0 0; color: var(--muted); line-height: 1.7; text-wrap: pretty; }
+    .suggestions { display: grid; gap: .75rem; }
+    .suggestions button { display: flex; gap: .5rem; align-items: center; justify-content: space-between; min-height: 56px; font-weight: 650; text-align: start; color: var(--green); border-color: #828976; }
+    .suggestions span { font-size: 1.3rem; }
+    @container (min-width: 28rem) { .suggestions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .messages { display: grid; align-content: start; gap: .8rem; }
     .message { width: fit-content; max-width: min(100%, 42rem); padding: .8rem 1rem; border: 1px solid var(--line); border-radius: .85rem; background: var(--paper); overflow-wrap: anywhere; }
     .message[data-role="user"] { justify-self: end; background: var(--green-light); }
@@ -59,25 +70,42 @@
     .message p { margin: 0; white-space: pre-wrap; line-height: 1.65; }
     .composer { border-top: 1px solid var(--line); background: var(--paper); padding: .8rem 1.25rem max(.75rem, env(safe-area-inset-bottom)); }
     .composer form { display: grid; gap: .45rem; }
-    .composer textarea { min-height: 3.1rem; max-height: 25vh; width: 100%; font-size: 16px; padding: .75rem; resize: vertical; border: 1px solid #b8bcae; border-radius: .65rem; background: #fff; color: inherit; }
+    .composer label { font-size: .88rem; font-weight: 650; }
+    .composer textarea { min-height: 3.1rem; max-height: 25vh; min-width: 0; width: 100%; line-height: 1.5; padding: .75rem; resize: vertical; border: 1px solid #777f6f; border-radius: .65rem; background: #fff; color: inherit; }
+    .composer textarea::placeholder { color: var(--muted); }
+    .composer .attachment-list { max-block-size: min(8rem, 20vh); overflow: auto; }
     .actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .45rem; }
     .actions > div { display: flex; flex-wrap: wrap; gap: .45rem; }
     .status { margin: 0; color: var(--muted); font-size: .87rem; overflow-wrap: anywhere; }
-    .status:empty { display: none; }
+    .status:empty { margin-top: -.45rem; }
     .status.error { color: #9a2929; }
     .attachment-list { margin: 0; padding: 0; list-style: none; display: flex; gap: .35rem; flex-wrap: wrap; }
     .attachment-list li { display: inline-flex; align-items: center; gap: .35rem; min-width: 0; font-size: .82rem; padding: 0 .5rem; border-radius: .4rem; background: var(--green-light); overflow-wrap: anywhere; }
-    .attachment-list button { min-height: 44px; padding: .25rem; border: 0; background: transparent; color: var(--green); text-decoration: underline; }
+    .attachment-list button { flex: none; min-height: 44px; padding: .25rem; border: 0; background: transparent; color: var(--green); text-decoration: underline; outline-offset: -3px; }
     .attachment-list:empty { display: none; }
-    @media (max-width: 760px) {
+    @media (max-width: 48em) {
       .app { grid-template-columns: minmax(0, 1fr); }
-      .sidebar { display: none; position: fixed; inset: 0; z-index: 2; }
+      .sidebar { display: none; }
       .sidebar[data-open="true"] { display: flex; }
       .history-switch, .close-history { display: inline-flex; align-items: center; }
       .topbar { padding: .6rem .8rem; }
       .composer { padding-inline: .8rem; }
     }
-    @media (max-width: 440px) { .suggestions { grid-template-columns: 1fr; } }
+    @media (max-height: 32em) {
+      .main { grid-template-rows: auto minmax(5rem, 1fr) auto; }
+      .topbar, .composer { padding-block: .4rem; }
+      .composer { padding-bottom: max(.4rem, env(safe-area-inset-bottom)); }
+      .scroll { overscroll-behavior: auto; }
+      .landscape { display: none; }
+      .intro { padding-block: .5rem; }
+    }
+    @media (max-height: 32em) and (min-width: 36em) {
+      .composer form { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+      .composer label, .composer .attachment-list, .status { grid-column: 1 / -1; }
+      .actions { grid-column: 2; grid-row: 3; }
+      .composer textarea { grid-row: 3; }
+      .composer .attachment-list { max-block-size: 3.5rem; }
+    }
   </style>
 </head>
 <body>
@@ -98,15 +126,28 @@
         <div class="identity"><strong id="agent-name">田间笔记</strong><span id="thread-title">新日记</span></div>
         <button class="button" id="login" type="button" hidden>登录</button>
       </header>
-      <div class="scroll" id="transcript" tabindex="0" aria-label="对话记录">
+      <div class="scroll" id="transcript" role="region" tabindex="0" aria-label="对话记录">
         <div class="content">
           <section class="intro" id="intro">
-            <h1>今天的地块，有什么变化？</h1>
-            <p>写下巡查时间、地块和现场现象。把需要复核的细节留到下一次巡检。</p>
+            <svg class="landscape" viewBox="0 0 720 138" aria-hidden="true">
+              <circle cx="556" cy="51" r="36" fill="#e6af5d"/>
+              <path fill="#c3cfa8" d="M0 76Q115 12 285 58T540 72Q630 32 720 45V138H0Z"/>
+              <path fill="#789569" d="M0 64Q195 126 374 71T720 90V138H0Z"/>
+              <path fill="#345842" d="M0 124Q205 32 540 138H0ZM480 138Q624 81 720 86V138Z"/>
+              <g fill="none" stroke="#f5f3ec" stroke-width="3">
+                <path d="M42 140Q148 76 266 84M132 140Q193 84 266 84M230 140Q244 92 266 84M340 140Q302 96 266 84M442 140Q382 97 266 84M524 140Q627 99 720 94M604 140Q661 111 720 108M672 140L720 122"/>
+              </g>
+              <g fill="#293d2e">
+                <path d="M122 89V42h4v47m18-4V57h4v28"/>
+                <ellipse cx="124" cy="44" rx="10" ry="34"/><ellipse cx="146" cy="56" rx="8" ry="25"/>
+              </g>
+            </svg>
+            <h1>今天，田里有什么变化？</h1>
+            <p>记下时间、地块和现场观察，整理成巡检日记。也可以先选一个任务填入下方。</p>
           </section>
           <div class="suggestions" id="suggestions">
-            <button class="button" type="button" disabled data-prompt="帮我整理今天的田间巡检。请先询问我巡查时间、地块和现场观察。">记录本次巡检</button>
-            <button class="button" type="button" disabled data-prompt="根据我提供的巡检记录，列出下次需要回访的地块、现象和核对项。缺失信息请直接问我。">准备下次回访</button>
+            <button class="button" type="button" disabled data-prompt="帮我整理今天的田间巡检。请先询问我巡查时间、地块和现场观察。">记录本次巡检<span aria-hidden="true">↘</span></button>
+            <button class="button" type="button" disabled data-prompt="根据我提供的巡检记录，列出下次需要回访的地块、现象和核对项。缺失信息请直接问我。">准备下次回访<span aria-hidden="true">↘</span></button>
           </div>
           <div class="messages" id="messages" role="log" aria-label="消息"></div>
         </div>
@@ -115,7 +156,8 @@
         <form class="content" id="composer">
           <ul class="attachment-list" id="attachments" aria-label="待发送的附件"></ul>
           <input type="file" id="files" multiple hidden>
-          <textarea id="draft" rows="2" maxlength="8000" placeholder="例如：上午巡查 A3 地块，南侧新叶出现黄斑。" aria-label="输入巡检记录" disabled></textarea>
+          <label for="draft">巡检记录</label>
+          <textarea id="draft" rows="2" maxlength="8000" placeholder="例如：上午巡查 A3 地块，南侧新叶出现黄斑。" disabled></textarea>
           <p class="status" id="chat-status" role="status">正在连接猴毛对话。</p>
           <div class="actions">
             <div><button class="button" id="attach" type="button" hidden>添加附件</button></div>
@@ -139,7 +181,7 @@
       const bridge = window.Houmao;
       const promptButtons = ui.suggestions.querySelectorAll('button');
       let state;
-      let previousTranscript;
+      let previousTranscript = [];
       let previousThreads;
       let actionInProgress = false;
       let selectedFiles = [];
@@ -151,7 +193,7 @@
 
       function syncControls() {
         const working = Boolean(state?.busy || actionInProgress);
-        ui.send.disabled = !state || working;
+        ui.send.disabled = !state || working || (!ui.draft.value.trim() && !selectedFiles.length);
         ui.draft.disabled = !state;
         ui['new-thread'].disabled = !state || working;
         ui.login.hidden = !state || state.signedIn || state.mode === 'trial';
@@ -164,7 +206,9 @@
         for (const button of ui.threads.querySelectorAll('button')) button.disabled = working;
       }
 
+      const narrow = matchMedia('(max-width: 48em)');
       function setHistory(open) {
+        document.querySelector('main').hidden = open;
         ui.history.dataset.open = String(open);
         ui['open-history'].setAttribute('aria-expanded', String(open));
         const target = open ? ui['close-history'] : ui['open-history'];
@@ -207,13 +251,16 @@
       }
 
       function renderMessages(threadChanged) {
-        const signature = JSON.stringify(state.messages);
-        if (signature === previousTranscript && !threadChanged) return;
-        previousTranscript = signature;
+        const signatures = state.messages.map(message => JSON.stringify(message));
+        if (threadChanged) {
+          ui.messages.replaceChildren();
+          previousTranscript = [];
+        }
         const nearLatest = ui.transcript.scrollHeight - ui.transcript.scrollTop - ui.transcript.clientHeight < 100;
         ui.intro.hidden = state.messages.length > 0;
         ui.suggestions.hidden = ui.intro.hidden;
-        ui.messages.replaceChildren(...state.messages.map(message => {
+        state.messages.forEach((message, index) => {
+          if (signatures[index] === previousTranscript[index]) return;
           const card = document.createElement('article');
           card.className = 'message';
           card.dataset.role = message.role;
@@ -232,9 +279,14 @@
             }
             card.append(list);
           }
-          return card;
-        }));
-        if (threadChanged || nearLatest) ui.transcript.scrollTop = ui.transcript.scrollHeight;
+          const old = ui.messages.children[index];
+          if (old) old.replaceWith(card);
+          else ui.messages.append(card);
+        });
+        while (ui.messages.childElementCount > signatures.length) ui.messages.lastElementChild.remove();
+        previousTranscript = signatures;
+        if (!signatures.length) ui.transcript.scrollTop = 0;
+        else if (threadChanged || nearLatest) ui.transcript.scrollTop = ui.transcript.scrollHeight;
       }
 
       function renderAttachments() {
@@ -245,6 +297,8 @@
           const remove = makeButton('移除', () => {
             selectedFiles = selectedFiles.filter((_, position) => position !== index);
             renderAttachments();
+            syncControls();
+            ui.attach.focus();
           });
           remove.setAttribute('aria-label', `移除附件 ${file.name}`);
           item.append(label, remove);
@@ -288,7 +342,10 @@
         const previousValue = ui.draft.value;
         const previousFiles = selectedFiles;
         return perform(() => bridge.sendMessage(text, files), result => {
-          if (!result.accepted) return;
+          if (!result.accepted) {
+            showStatus(state.error || '未发送。记录和附件已保留，请检查后重试。', true);
+            return;
+          }
           if (ui.draft.value === previousValue) ui.draft.value = '';
           if (selectedFiles === previousFiles) {
             selectedFiles = [];
@@ -304,7 +361,15 @@
 
       ui['open-history'].addEventListener('click', () => setHistory(true));
       ui['close-history'].addEventListener('click', () => setHistory(false));
-      ui.history.addEventListener('keydown', event => { if (event.key === 'Escape') setHistory(false); });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && ui.history.dataset.open === 'true') setHistory(false);
+      });
+      function resetHistory() {
+        if (ui.history.dataset.open === 'true') setHistory(false);
+      }
+      if (narrow.addEventListener) narrow.addEventListener('change', resetHistory);
+      else narrow.addListener(resetHistory);
+      ui.draft.addEventListener('input', syncControls);
       ui['new-thread'].addEventListener('click', () => openConversation(null));
       ui.login.addEventListener('click', () => perform(() => bridge.login()));
       ui.workbench.addEventListener('click', () => perform(() => bridge.openWorkbench()));
@@ -323,21 +388,28 @@
         }
         selectedFiles = combined;
         renderAttachments();
+        syncControls();
       });
       ui.composer.addEventListener('submit', event => {
         event.preventDefault();
         void send(ui.draft.value.trim(), selectedFiles);
       });
       ui.draft.addEventListener('keydown', event => {
-        if (!event.isComposing && !event.repeat && event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+        if (!event.isComposing && event.keyCode !== 229 && !event.repeat && event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
           event.preventDefault();
           void send(ui.draft.value.trim(), selectedFiles);
         }
       });
       for (const button of promptButtons) {
         button.addEventListener('click', () => {
-          ui.draft.value = button.dataset.prompt;
+          const next = [ui.draft.value, button.dataset.prompt].filter(Boolean).join('\n');
+          if (next.length > ui.draft.maxLength) {
+            showStatus('加入提示后超过 8000 字，请先精简记录。', true);
+            return;
+          }
+          ui.draft.value = next;
           ui.draft.focus();
+          syncControls();
         });
       }
 

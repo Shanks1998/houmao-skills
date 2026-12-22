@@ -1,9 +1,9 @@
 ---
-name: task-visualize
-description: Replay a project's task on a full animated architecture diagram, with changed nodes, chronological and overlapping agent work, clickable step summaries, and expandable code diffs. Use for requests such as 记录施工过程、架构图动画、还原多 Agent 并行改动.
+name: i-need-to-see
+description: 我得看看。Replay a project's task on a full animated architecture diagram, with changed nodes, chronological and overlapping agent work, clickable step summaries, and expandable code diffs. Use for requests such as 记录施工过程、架构图动画、还原多 Agent 并行改动.
 ---
 
-# 项目施工回放
+# 我得看看
 
 交付一份可离线打开的 `replay.html`，以及可继续追加和重新渲染的架构基线 `graph.json` 与施工日志 `events.jsonl`。先确认用户当前任务的工作范围，照常推进任务并同时保留过程证据。
 

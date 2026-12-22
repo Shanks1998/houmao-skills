@@ -2410,7 +2410,7 @@ function cablePoint(edge, distance) {
     if (!still) drawRecordedResponse(cue, local);
   }
 
-  document.title = graph.title + ' · 项目施工回放';
+  document.title = graph.title + ' · 我得看看';
   byId('project').textContent = graph.project;
   byId('title').firstElementChild.textContent = graph.title;
   byId('coverage').textContent = coverage[graph.coverage];

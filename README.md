@@ -21,7 +21,7 @@
 | [创建智能体](houmao-agent-creator/SKILL.md)<br>`houmao-agent-creator` | 从需求或专家资料设计角色、推荐问题、工作台和可选的视频生成入口 | 智能体 ZIP |
 | [制作技能](houmao-skill-creator/SKILL.md)<br>`houmao-skill-creator` | 给现有智能体增加问答规则、脚本或工作台能力 | 提示词 `SKILL.md` 或技能 ZIP |
 | [定制对话页面](houmao-customize-agent-creator/SKILL.md)<br>`houmao-customize-agent-creator` | 配置对话首页，或用猴毛 SDK 制作完整对话前端 | 前端 ZIP 或包含页面的智能体 ZIP |
-| [项目施工回放](task-visualize/SKILL.md)<br>`task-visualize` | 在项目架构图上回放任务步骤、并行 Agent 工作和代码变更 | 离线 `replay.html`、架构基线 `graph.json`、施工日志 `events.jsonl` |
+| [我得看看](i-need-to-see/SKILL.md)<br>`i-need-to-see` | 在项目架构图上回放任务步骤、并行 Agent 工作和代码变更 | 离线 `replay.html`、架构基线 `graph.json`、施工日志 `events.jsonl` |
 
 ## 安装
 
@@ -38,7 +38,7 @@
 git clone https://github.com/Shanks1998/houmao-skills.git
 ```
 
-将需要的技能目录复制到下表的目标路径，保留原有目录结构。每个技能的 `SKILL.md` 应直接位于该技能目录下，例如 `.agents/skills/task-visualize/SKILL.md`。
+将需要的技能目录复制到下表的目标路径，保留原有目录结构。每个技能的 `SKILL.md` 应直接位于该技能目录下，例如 `.agents/skills/i-need-to-see/SKILL.md`。
 
 | 工具 | 个人使用 | 当前项目使用 |
 | --- | --- | --- |
@@ -81,19 +81,19 @@ Agent Creator 根据任务选择[回复模式](houmao-agent-creator/SKILL.md#判
 
 > 用 `houmao-customize-agent-creator` 从田间笔记示例开始，做一个手机优先的巡检对话页。保留历史会话和照片附件，生成独立的前端 ZIP。
 
-在草稿的「技能 → 完整对话前端包」上传 ZIP，用「试用」检查消息发送、回复和历史恢复。标题、介绍和快捷卡片可通过首页配置修改。[完整对话前端和 SDK](houmao-customize-agent-creator/references/full-frontend.md) · [首页配置](houmao-customize-agent-creator/references/frontend.md)
+按[现代页面设计与验收](houmao-customize-agent-creator/references/modern-web.md)检查手机与桌面的排版、键盘操作、长消息和失败恢复。在草稿的「技能 → 完整对话前端包」上传 ZIP，用「试用」检查消息发送、回复和历史恢复。标题、介绍和快捷卡片可通过首页配置修改。[完整对话前端和 SDK](houmao-customize-agent-creator/references/full-frontend.md) · [首页配置](houmao-customize-agent-creator/references/frontend.md)
 
-### 回放项目施工过程
+### 用「我得看看」回放项目施工过程
 
-> 用 `task-visualize` 记录这次功能开发，在项目架构图上标出变更，按实际发生顺序回放各 Agent 的操作，并能展开每一步的代码差异。
+> 用 `i-need-to-see` 记录这次功能开发，在项目架构图上标出变更，按实际发生顺序回放各 Agent 的操作，并能展开每一步的代码差异。
 
-生成回放需要 Node.js 18 或更新版本，无需安装依赖。用浏览器打开 `replay.html` 可离线播放，也可以继续向 `events.jsonl` 追加记录后重新生成页面。[数据格式与生成命令](task-visualize/references/format.md)
+生成回放需要 Node.js 18 或更新版本，无需安装依赖。用浏览器打开 `replay.html` 可离线播放，也可以继续向 `events.jsonl` 追加记录后重新生成页面。[数据格式与生成命令](i-need-to-see/references/format.md)
 
 ## 示例文件
 
 | 示例 | 上传位置 |
 | --- | --- |
-| [田间笔记](houmao-customize-agent-creator/assets/field-notebook-frontend/) · [信号台](houmao-customize-agent-creator/assets/signal-desk-frontend/) | 技能 → 完整对话前端包 |
+| [田间笔记](houmao-customize-agent-creator/assets/field-notebook-frontend/) · [海岸电台](houmao-customize-agent-creator/assets/signal-desk-frontend/) | 技能 → 完整对话前端包 |
 | [田间巡检智能体](houmao-customize-agent-creator/assets/field-inspection-agent/) | 创建智能体 → 技能 |
 | [果园短片助手](houmao-agent-creator/assets/orchard-video-agent/) | 创建智能体 → 技能，导入后核对视频开关 |
 
