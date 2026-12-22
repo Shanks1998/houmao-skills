@@ -18,7 +18,7 @@
 
 | 技能 | 用途 | 交付物 |
 | --- | --- | --- |
-| [创建智能体](houmao-agent-creator/SKILL.md)<br>`houmao-agent-creator` | 从需求或专家资料设计角色、推荐问题和工作台 | 智能体 ZIP |
+| [创建智能体](houmao-agent-creator/SKILL.md)<br>`houmao-agent-creator` | 从需求或专家资料设计角色、推荐问题、工作台和可选的视频生成入口 | 智能体 ZIP |
 | [制作技能](houmao-skill-creator/SKILL.md)<br>`houmao-skill-creator` | 给现有智能体增加问答规则、脚本或工作台能力 | 提示词 `SKILL.md` 或技能 ZIP |
 | [定制对话页面](houmao-customize-agent-creator/SKILL.md)<br>`houmao-customize-agent-creator` | 配置对话首页，或用猴毛 SDK 制作完整对话前端 | 前端 ZIP 或包含页面的智能体 ZIP |
 | [项目施工回放](task-visualize/SKILL.md)<br>`task-visualize` | 在项目架构图上回放任务步骤、并行 Agent 工作和代码变更 | 离线 `replay.html`、架构基线 `graph.json`、施工日志 `events.jsonl` |
@@ -65,6 +65,12 @@ Agent Creator 根据任务选择[回复模式](houmao-agent-creator/SKILL.md#判
 
 在猴毛首页选择「创建智能体」，在第一步「技能」上传 ZIP。检查名称、推荐问题、工作台设置和「智能体信息 → 高级选项」中的回复模式，再用「试用」完成一次巡检记录。[智能体包格式](houmao-agent-creator/references/bundle.md)
 
+### 创建能生成短片的智能体
+
+> 用 `houmao-agent-creator` 做一个果园短片助手。用户可以只写文案，也可以先拟画面，或选择 8 秒竖屏和 5 秒横屏预设。生成前由用户核对积分和预计耗时。
+
+按[视频生成说明](houmao-agent-creator/references/video.md)选择入口。导入后在「智能体信息 → 高级选项」开启「视频生成」，发布审核通过后，在标准对话页体验报价与确认。
+
 ### 制作独立技能
 
 > 用 `houmao-skill-creator` 制作巡检记录技能。缺少地块或日期时先追问，资料齐全后整理观察和待核实事项。生成可直接上传的提示词文件。
@@ -89,6 +95,7 @@ Agent Creator 根据任务选择[回复模式](houmao-agent-creator/SKILL.md#判
 | --- | --- |
 | [田间笔记](houmao-customize-agent-creator/assets/field-notebook-frontend/) · [信号台](houmao-customize-agent-creator/assets/signal-desk-frontend/) | 技能 → 完整对话前端包 |
 | [田间巡检智能体](houmao-customize-agent-creator/assets/field-inspection-agent/) | 创建智能体 → 技能 |
+| [果园短片助手](houmao-agent-creator/assets/orchard-video-agent/) | 创建智能体 → 技能，导入后核对视频开关 |
 
 在仓库根目录运行下面的命令，用 Python 3.10 及以上版本把「田间笔记」打成前端 ZIP。
 

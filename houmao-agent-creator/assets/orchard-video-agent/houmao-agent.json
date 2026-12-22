@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "kind": "houmao-agent",
+  "config": {
+    "display_name": "果园短片助手",
+    "response_mode": "fast",
+    "description": "先帮你写一段能拍出来的果园画面。需要成片时，可在标准对话页选择横屏或竖屏，核对积分和耗时后再生成。",
+    "starter_questions": [
+      "先帮我构思一个清晨采摘葡萄的镜头",
+      "只写一条果园宣传文案，别生成视频",
+      "怎么把同一段画面改成竖屏构图？"
+    ],
+    "workbench": {
+      "enabled": true,
+      "sections": [
+        {
+          "id": "orchard_video",
+          "name": "果园短片",
+          "buttons": [
+            {
+              "id": "draft_scene",
+              "name": "先拟画面",
+              "action_type": "skill",
+              "skill_id": "skills/shot-brief.md",
+              "prompt": "只帮我写一段画面描述，主题是",
+              "execution_mode": "fill",
+              "requires_input": true
+            },
+            {
+              "id": "portrait_8s",
+              "name": "竖屏短片 · 8 秒",
+              "action_type": "prompt",
+              "prompt": "生成一段 8 秒的竖屏视频，9:16，720p。画面中，",
+              "execution_mode": "fill",
+              "requires_input": true
+            },
+            {
+              "id": "landscape_5s",
+              "name": "横屏短片 · 5 秒",
+              "action_type": "prompt",
+              "prompt": "生成一段 5 秒的横屏视频，16:9，480p。画面中，",
+              "execution_mode": "fill",
+              "requires_input": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "documents": {
+    "SOUL.md": "documents/SOUL.md",
+    "STYLE.md": "documents/STYLE.md",
+    "MEMORY.md": "documents/MEMORY.md"
+  },
+  "skills": [
+    "skills/shot-brief.md"
+  ]
+}

@@ -92,6 +92,12 @@ avatar.png
 
 同时交付自定义首页和技能时，`response_mode` 与 `frontend` 同属 `config`，技能路径写入根对象的 `skills`。整页 HTML 路径写入根对象的 `frontend_package`。在当前草稿上传前先核对原有文档和设置，避免用示例包覆盖作者的内容。
 
+## 视频生成
+
+按[视频生成与确认](video.md)选择入口。原生对话支持使用者自行描述画面，无需工作台。要提供预设时，把普通提示词按钮合并进已有的 `config.workbench.sections[].buttons`，保留其他分区和绑定。可参考[果园短片助手清单](../assets/orchard-video-agent/houmao-agent.json)中的拟稿技能与两个预设。
+
+当前完整包导入器不接收 `config.video_generation_enabled`，即使写 `false` 也会导致清单校验失败。不要把开关放进独立技能或前端包。导入后在「智能体信息 → 高级选项 → 视频生成」按作者选择核对开关，保存并发布，审核通过后到标准对话页检验。已有草稿可能已开启视频，导入纯文字包不会将其关闭。
+
 ## 打包并试用
 
 ```powershell
