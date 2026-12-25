@@ -23,6 +23,7 @@ description: 为猴毛 Agent Studio 设计、改版和打包自定义对话页�
 1. 完整前端用 `window.Houmao` 驱动真实对话，登录、历史、附件、停止和工作台遵循当前入口的能力。默认省略切换到平台对话页的按钮。把脚本、样式和资源内联到单个 HTML。涉及角色、技能、头像或工作台配置时沿用 [houmao-agent-creator](../houmao-agent-creator/SKILL.md) 的流程。
 2. 按[页面验收清单](references/modern-web.md#页面验收清单)检查实际渲染的空态、对话、等待和出错状态。比较窄屏和宽屏截图，修复遮挡、溢出和操作中断后复测。
 3. 独立前端用[共享打包脚本](../houmao-skill-creator/scripts/package_houmao.py)的 `frontend` 模式生成 ZIP，在 Studio 的「技能 → 完整对话前端包」上传。同时新建智能体时，按[随智能体导入](references/full-frontend.md#随智能体导入)将 HTML 加入完整智能体 ZIP。有 Agri-Agent 源码和后端 Python 环境时，用 `--repo` 运行平台原生校验。
-4. 在 Studio「试用」核对会话切换、发送、最终回复、刷新读回及适用的附件能力。发布后用当前版本的 Web 和微信小程序入口复验，分别记录使用环境、可复现证据及 ZIP SHA-256。
+4. 按[连续操作验收](references/full-frontend.md#连续操作验收)用真实 SDK 跑完用户最常做的任务。含识别表单时，在同一会话验证选图自动回填、换另一张图提交主操作、无附件再次提交，逐轮检查实际回复。只验到回填、按钮可点或请求成功时，标注未完成。可用[只读验收脚本](scripts/verify-conversation.js)记录轮次和耗时。
+5. 在 Studio「试用」核对切换、刷新读回、失败恢复和连续发送。发布后用当前版本的 Web 和微信小程序完整入口复验，分别记录版本、环境、可复现证据和 ZIP SHA-256。未获发布授权时保留草稿，列出未验证的入口。任一主操作失败时，说明卡在哪一步，修复后从第一轮重测。
 
 交付可导入的 ZIP、自定义内容说明和实际验证范围。已发布用户入口随 Studio 的发布版本更新。

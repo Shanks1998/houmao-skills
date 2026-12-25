@@ -191,10 +191,12 @@
       let state;
       let pendingAction = false;
       let selectedFiles = [];
+      let actionError = '';
       let previousMessages = [];
       let previousThreads;
 
-      function status(text, error = false) {
+      function status(text, error = false, fromHost = false) {
+        if (!fromHost) actionError = error ? text : '';
         ui['chat-status'].textContent = text;
         ui['chat-status'].classList.toggle('error', error);
       }
@@ -313,7 +315,8 @@
         document.body.dataset.agent = state.agent.id;
         renderThreads();
         showMessages(threadChanged);
-        status(state.error || (state.busy ? '正在等待回复…' : ''), Boolean(state.error));
+        const problem = state.error || actionError;
+        status(problem || (state.busy ? '正在等待回复…' : ''), Boolean(problem), true);
         sync();
       }
 
@@ -324,7 +327,7 @@
         status('');
         try {
           const result = await action();
-          if (result?.accepted === false) status(state.error || '未发送。内容已保留，请检查后重试。', true);
+          if (result?.accepted === false) status(state.error || '草稿已保留。请先核对当前对话和登录状态，避免重复提交。', true);
           else complete?.(result);
         } catch (error) {
           status(error?.message || '操作失败，请重试。', true);
@@ -360,11 +363,14 @@
         event.preventDefault();
         if (ui.send.disabled) return;
         const draft = ui.message.value;
-        perform(() => bridge.sendMessage(draft.trim(), selectedFiles), result => {
+        const files = selectedFiles;
+        perform(() => bridge.sendMessage(draft.trim(), files), result => {
           if (!result?.accepted) return;
           if (ui.message.value === draft) ui.message.value = '';
-          selectedFiles = [];
-          renderFiles();
+          if (selectedFiles === files) {
+            selectedFiles = [];
+            renderFiles();
+          }
         });
       });
       ui.jump.addEventListener('click', () => {
@@ -373,13 +379,19 @@
       });
       ui.attach.addEventListener('click', () => ui.files.click());
       ui.files.addEventListener('change', () => {
+        if (!ui.files.files.length) return;
         const files = [...selectedFiles, ...ui.files.files];
         ui.files.value = '';
+        if (files.some(file => file.size > (file.type.startsWith('image/') ? 20 : 30) * 1024 * 1024)) {
+          status('单张图片最多 20 MiB，单份文档最多 30 MiB。', true);
+          return;
+        }
         if (files.length > 5 || files.reduce((bytes, file) => bytes + file.size, 0) > 64 * 1024 * 1024) {
           status('最多添加 5 个附件，总大小不能超过 64 MiB。', true);
           return;
         }
         selectedFiles = files;
+        status('');
         renderFiles();
         sync();
       });
